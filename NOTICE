@@ -1,0 +1,51 @@
+SAKPUNG Muse-Glimmer CUDA Inference Engine (v0.3.0)
+Copyright (c) 2026 SAKPUNG Contributors (https://sakpung.com)
+Licensed under the Apache License, Version 2.0.
+
+This distribution provides the SAKPUNG Windows x64 CUDA runtime (Blackwell SM120a,
+Ada SM89, and Ampere SM86), DFlash-2 speculative decoding engine, c=1 Max-Speed DMA
+engine for 16 GB / 12 GB GPUs, .sakp container tools, and OpenAI/ATEM HTTP bridge.
+The C++ runtime uses the C++ standard library and Winsock2 only (zero third-party
+C++ dependencies).
+
+Upstream Attribution and Modifications for Model Artifacts
+(https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-NVFP4):
+
+1. Base Model Architecture, Tokenizer & Configuration
+   - Source: meta-models/Muse-Glimmer-1.5-30B (Apache License 2.0)
+   - Original 52-layer dense architecture (6,656 hidden size, 32 Q heads,
+     2 KV heads, 3:1 sliding/full attention), tokenizer, chat template, and
+     model configuration originate from meta-models/Muse-Glimmer-1.5-30B.
+
+2. Derisked BF16 Checkpoint Base & F70 Behavioral Merge
+   - Source: Blackfrost-Research/Muse-Glimmer-1.5-30B-DERISKED (Apache License 2.0)
+   - Retained components: Derisked BF16 weights and calibrated generation
+     defaults, preserving the verbatim Apache-2.0 LICENSE.
+   - Modifications by SAKPUNG:
+     * Merged SAKPUNG F70 behavioral tuning (persistence, multi-step tool-calling
+       discipline, and web-search reliability) directly into weights with zero
+       runtime adapter overhead.
+     * Hybrid NVFP4 / FP8 weight packing (HybNV4) into single-file container
+       muse-glimmer-1.5-30b-hybnv4.sakp (SAKPUNG1 header):
+       - 12 layers (L0-L3, L12-L15, L48-L51): all 5 attention projections
+         (Q, Gate, K, V, O) preserved in FP8 E4M3; MLP in NVFP4 E2M1.
+       - 40 layers (L4-L11, L16-L47): K and V projections preserved in FP8 E4M3;
+         Q, Gate, O, and MLP in NVFP4 E2M1.
+       - Input embeddings and RMS norms preserved in BF16; lean LM head in NVFP4.
+       - Default decode and speculative verification run with 100% lossless
+         BF16 activations (W4A16) and 100% lossless BF16 KV cache.
+
+3. DFlash-2 Speculative Drafter (dflash2-nvfp4-ko.sakp)
+   - Architecture family: DFlash-2 5-layer block-diffusion speculative drafter
+     with 64,000-token vocabulary shortlist (153-tensor NVFP4 .sakp layout).
+   - Modifications by SAKPUNG: 20,000-step multi-domain (22 categories) Mega-QAT
+     on-policy distillation aligned directly to the F70 HybNV4 target with FP32
+     Master EMA + Post-Quant NVFP4 WiSE-FT, paired with drafter-lattice-v12.bin
+     and shortlist-top64k.bin.
+
+4. Zero-VRAM Streaming Vision Weights (vision-vit-bf16.safetensors)
+   - Source: Blackfrost-Research/Muse-Glimmer-1.5-30B-DERISKED (Apache License 2.0)
+   - Verbatim BF16 extraction (809 tensors, 0% re-quantization) of
+     model.vision_tower, model.vision_adapter, and model.vision_projection for
+     read-only host-mmap streaming with FP32 50-layer residual accumulation
+     (0.000 MiB resident GPU VRAM; auto-loaded when present in --model-dir).
