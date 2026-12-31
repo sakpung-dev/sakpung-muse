@@ -1,8 +1,49 @@
-# SAKPUNG Muse v0.3.2 · 웹 검색과 코딩 도구 연결
+# SAKPUNG Muse v0.3.3 · 업데이트와 도구 연결
+
+## 기존 사용자가 업데이트하는 방법
+
+이전 모델 폴더, 드래프터와 실행 옵션을 유지하세요. 새 ZIP은 **서버를 실행하는 Windows PC**에서 준비합니다. 코딩 앱이 실행되는 PC와 다를 수 있습니다. 저장소 복제만으로는 실행 중인 버전이 바뀌지 않습니다.
+
+1. 기존 시작 명령과 모델 폴더의 절대 경로를 기록합니다. 이미 서버가 실행 중이라면 기존 주소의 `/health`에서 모델과 사용 중인 요청을 확인하세요. 기존 v0.3.1에는 버전 필드가 없을 수 있습니다.
+2. [v0.3.3 릴리스](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.3)에서 GPU에 맞는 Windows ZIP을 받고 `SHA256SUMS.txt`와 대조해 새 폴더에 풉니다. RTX 50은 `sm120a`, 40은 `sm89`, 30은 `sm86`입니다. 대신 저장소의 [Get-MuseRuntime.ps1](https://github.com/sakpung-dev/sakpung-muse/blob/v0.3.3/Get-MuseRuntime.ps1)을 검토한 뒤 아래처럼 사용할 수도 있습니다.
+3. 요청이 끝난 뒤 기존 서비스를 중지하고, 새 폴더의 같은 종류의 런처에 기존 `-ModelDir`과 옵션을 전달합니다. 모델 서버를 사용하는 대화에서 업데이트한다면 중단 뒤에도 재시작할 수 있는 독립적인 실행 수단이 있는지 확인하세요. 실패하면 새 서버를 중지하고 기존 시작 명령으로 복구할 수 있습니다.
+4. 실제로 접속하는 주소에서 다음 결과와 [한글 응답](https://github.com/sakpung-dev/sakpung-muse/blob/v0.3.3/README.md)을 확인하세요. 이전에 중단된 대화는 자동 재개되지 않습니다. 대상 PC를 지정해 새 메시지로 다시 요청하세요.
+
+```powershell
+# Run on the target GPU host. Set the correct GPU index.
+.\Get-MuseRuntime.ps1 -GpuIndex 0 -PlanOnly
+.\Get-MuseRuntime.ps1 -GpuIndex 0 -Destination .\MuseRuntime
+
+# After starting the new server, in another PowerShell window
+$health = Invoke-RestMethod 'http://127.0.0.1:8765/health'
+$health | Select-Object status, model, bridge_version, tool_loop_guard, search_guidance, exa_web
+```
+
+기본값은 `ok`, `sakpung-muse-glimmer-1.5-30b`, `0.3.3`, `True`, `True`, `False`입니다. 기존 가중치가 있으면 다시 다운로드하지 마세요.
+
+### 설치 직후 한 번에 확인하기
+
+기본 로컬 서버가 유휴 상태일 때, ZIP을 푼 폴더에서 아래 명령을 실행하세요. 포트를 변경했다면 `--port` 값도 변경합니다.
+
+```powershell
+python smoke_muse.py --port 8765
+```
+
+정상이라면 `SMOKE 6 / 6`이 표시됩니다. 버전, 한글 스트리밍, OpenAI Chat·Responses 및 Anthropic Messages에서 임의의 확인 코드로 도구 왕복, 반복 결과 처리를 검사합니다. 모델이 제안한 명령은 실행하지 않습니다. 도구 응답은 로컬에서 만들어 주므로 외부 검색이나 특정 앱의 권한은 별도 확인이 필요합니다.
+
+The optional `smoke_muse.py` check targets the default local, unauthenticated server only. It contacts loopback, uses a new receipt for each API and never executes model-supplied code. No Internet search is performed. Run it when idle and review each failure before using the installation.
+
+## Tool-call recovery in v0.3.3
+
+- The bridge checks the last 96 messages of the current turn for a repeated suffix of one to four complete tool rounds. Calls must have matching IDs and equal arguments and outputs. The order of parallel results does not matter. Shell transport timeouts do not distinguish otherwise identical commands. A new user turn resets the check.
+- After two identical rounds it keeps the latest copy in the temporary model prompt, asks for a different action and filters a further matching call. A useful sibling call can still proceed. Recognized wait tools, explicit polling prompts and forced tool choices are exempt from this loop check. It does not run commands, grant permissions, alter stored chat history or maintain a cross-user cache.
+- The bridge also checks declared function names, required fields and basic argument types. It can resolve a doubled tool name when only the short form was declared. These checks do not implement full JSON Schema validation. The host remains responsible for validation and authorization.
+- Some operational responses come directly from the bridge. Examples include recognized search capability questions, cancelled calls and a request to identify the correct PC for a Muse upgrade. A recognized busy Muse health response or a failed checksum can stop the upgrade flow. Always check the actual host and release before changing a service.
+- The bridge cannot see history a client omits. Changed commands, truncated history, hidden permissions and longer cycles can escape detection. Leave the client's own approval and loop limits enabled. To opt out of the general guard, set `$env:SAKPUNG_TOOL_LOOP_GUARD = '0'` before launch. The search-specific switch below is separate.
 
 ## 처음 사용하는 경우
 
-1. GPU에 맞는 [Windows ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.2)을 새 폴더에 풉니다. 기존 모델 폴더는 그대로 사용합니다. 서버를 시작한 뒤 새 PowerShell에서 `(Invoke-RestMethod http://127.0.0.1:8765/health).bridge_version`이 `0.3.2`인지 확인합니다.
+1. GPU에 맞는 [Windows ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.3)을 새 폴더에 풉니다. 기존 모델 폴더는 그대로 사용합니다. 서버를 시작한 뒤 새 PowerShell에서 `(Invoke-RestMethod http://127.0.0.1:8765/health).bridge_version`이 `0.3.3`인지 확인합니다.
 2. 코딩 도구에서 검색 함수가 이미 연결되어 있으면 평소처럼 질문하세요. Cindy Pi에선 검색 함수가 없을 때 허용된 기본 브라우저를 먼저 찾도록 안내합니다. 브라우저를 쓸 때 공개 검색어가 검색 사이트로 전달됩니다. 고객 정보, 비공개 코드, 토큰은 검색어에 넣지 마세요.
 3. 도구가 없는 채팅에서 공개 웹을 검색하려면 서버를 시작할 때 **선택 사항**인 `-ExaWeb`을 붙입니다. 예시 명령은 RTX 5090용입니다. 다른 GPU에서는 실행 파일 이름만 해당 GPU용으로 바꾸세요.
 
@@ -74,7 +115,7 @@ These links document the client or its underlying agent. Each row describes wher
 
 ## Verification
 
-Run `python test_search.py` beside the bridge for offline checks. Run `python sakpung_muse_http_server.py --self-test-decoder --model-dir .\models` for tokenizer and protocol tests. No weights are downloaded by the offline search checks.
+Run `python test_search.py` and `python test_tool_loop.py` beside the bridge for offline checks. Run `python sakpung_muse_http_server.py --self-test-decoder --model-dir .\models` for tokenizer and protocol tests. No weights are downloaded by the offline search checks.
 
 - Live inference used one request at a time on an RTX 5090. Tool selection tests use representative schemas, including the Cindy Pi catalog. A schema test does not execute its corresponding app.
 - CLI checks used isolated profiles and a local read-only MCP fixture with a known answer. These verify function dispatch and the returned answer separately from real Internet connectivity.
