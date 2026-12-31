@@ -1,132 +1,202 @@
 <div align="center">
 
-# SAKPUNG (삭풍 朔風) · Muse-Glimmer 1.5 30B (`v0.3.0`)
+# SAKPUNG (삭풍 朔風) — Muse-Glimmer 1.5 30B Mixed-NVFP4A16-FP8 (`v0.3.0`)
 
-**Single-GPU Windows x64 CUDA Runtime for Muse-Glimmer 1.5 30B Dense (F70-Merged `HybNV4`)**
-**HybNV4 (NVFP4 + FP8) · 100% Lossless W4A16 Activations · 100% Lossless BF16 KV Cache**
+**Single-GPU Windows x64 CUDA Runtime for Muse-Glimmer 1.5 30B Dense (`Mixed NVFP4A16-FP8 / HybNV4`)**
+**100% Lossless W4A16 Activations · 100% Lossless BF16 KV Cache · `12 GB → 32 GB` Single-GPU Coverage**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-38bdf8?style=flat-square)](LICENSE)
 [![Release: v0.3.0](https://img.shields.io/badge/Release-v0.3.0-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.0)
-[![Hugging Face](https://img.shields.io/badge/Weights-Hugging%20Face-fbbf24?style=flat-square)](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-NVFP4)
+[![Hugging Face](https://img.shields.io/badge/Weights-Mixed--NVFP4A16--FP8-fbbf24?style=flat-square)](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)
 [![Website](https://img.shields.io/badge/Web-sakpung.com-a78bfa?style=flat-square)](https://sakpung.com)
 
 </div>
 
 ---
 
-![SAKPUNG Muse-Glimmer RTX Summary](media/SAKPUNG-Muse-RTX.png)
+![SAKPUNG Muse-Glimmer Mixed-NVFP4A16-FP8 Summary](media/SAKPUNG-Muse-RTX.png)
+
+> **Release model (Core Open-Source + Staged Prebuilt Binaries):** The clean-room **`v0.1.0` core engine source** (`sakpung-muse-v0.1.0-source.zip`, Apache-2.0) is openly available alongside **`v0.3.0` Windows x64 prebuilt archives** (`sm120a` / `sm89` / `sm86`, `0` compile errors / `0 bytes` register spill) bundling the zero-spike `-1.87 GiB` compact engine, `c=1` Max-Speed DMA engine, `v12` drafter lattice/shortlist tables, OpenAI/ATEM HTTP bridge, and one-click PowerShell launchers. Model weights are hosted separately on Hugging Face: **[`sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8`](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)**.
+
+---
 
 ## 한국어 설명
 
-- **F70 통합 단일 `.sakp` 1원화 (`HybNV4` · `16.87 GiB`):** 끈기(쉽게 포기하지 않는 성향)·멀티스텝 툴 호출·웹검색 신뢰성을 본체에 직접 병합(런타임 LoRA 오버헤드 `0`)한 단일 `muse-glimmer-1.5-30b-hybnv4.sakp`와, 이 타깃에 100% on-policy로 맞춘 20,000-step 22개 카테고리 Mega-QAT 드래프터 `dflash2-nvfp4-ko.sakp` 한 세트로 **RTX 5090 (`32 GB`, `sm_120a`) · RTX 4090 (`24 GB`, `sm_89`) · RTX 3090 (`24 GB`, `sm_86`) · 16 GB (`RTX 5080 / 5070 Ti / 4080 / 4070 Ti`) · 12 GB (`RTX 5070 / 4070 / 3060 12G`)** 전 기종에서 **`HybNV4 (NVFP4/FP8)` 기준 100% 무손실 `W4A16` 활성화 + 100% 무손실 `BF16` KV 캐시**로 동작합니다.
-- **RTX 5090 (`400 W` 고정 · `c=1` 단일 요청 실측):** **`T=0` `252.6 tok/s`** (`step 13.87 ms`, `acc 3.71`) · **`T=0.35` `226.5 tok/s`** (`step 14.18 ms`, `acc 3.38`), 드래프터 죽은 VRAM `-1.87 GiB` 회수 + 제로-스파이크(`0–20 MiB`) 로드로 **순수 VRAM 무손실 BF16 KV `902,080` 토큰** (`16`슬롯 기본 `807,040` · `--host-kv-gb 1.5` 병행 시 `1M+`).
-- **RTX 5080 16 GB 실기 검증 완료 (`SAKPUNG_C1_MAXSPEED=1` · `k=48`):** 실제 윈도우 데스크톱(상시 앱 `0.8–1.6 GiB` 점유 · PCIe 5.0 ×8 보드 `~21.2 GB/s`, 소비전력 `137 W`)에서 **`N=15` (`peak 15,155 MiB`, 스파이크 `0 MiB`, `161,408` 무손실 BF16 KV)** 기준 `bench_muse_http.py` **`T=0` `21.7` / `T=0.35` `19.9 tok/s` (파이썬 코드 `34.3 tok/s`)**, **`N=14`** 한국어 384-tok 장문 **`24.1 tok/s` (기술 산문 `27.9 tok/s`)** 실측 확인 (`N=15`↔`N=17` 100% 비트동일). 헤드리스 `28.51 GB/s` (`N=12`) 환경에서는 **`37.7` (`T=0`) / `32.4 tok/s` (`T=0.35`)**, 단일 GPU **PCIe 5.0 ×16 (`~50–55 GB/s`)** 환경 환산은 **데스크톱 `N=15` `~54–58 tok/s` · 헤드리스 `N=12` `~68–76 tok/s`** 입니다.
-- **12 GB (`N=30–32`, `c=1` 최속 DMA):** `peak 11.24 GiB`, **`80,704` 무손실 BF16 KV**, `PCIe 5.0 ×8` (`28.51 GB/s`) 실측 **`15.9 tok/s`** (`PCIe 5.0 ×16` 환산 `~31–33 tok/s`), 16 GB와 100% 비트동일.
-- **Zero-VRAM Streaming Vision:** `vision-vit-bf16.safetensors` (`50L BF16 ViT`, GPU 상주 `0.000 MiB`)를 선택 다운로드해 OpenAI `image_url` 멀티모달 요청을 즉시 처리할 수 있습니다.
+- **왜 `Mixed NVFP4A16-FP8` (혼합 양자화 · `HybNV4`) 인가?**
+  30B Dense 모델을 단순 NVFP4로 일괄 양자화하면 어텐션 민감층과 K/V에서 품질 손실이 커집니다. SAKPUNG은 **초반·중간·후반 민감 12개 층(`L0–L3`, `L12–L15`, `L48–L51`)의 어텐션 5개 투영(`Q/Gate/K/V/O`) 전체를 `FP8 E4M3`로 보존**하고, 나머지 40개 층에서도 **`K/V`는 `FP8 E4M3`** 로 유지하면서 **MLP는 `NVFP4 E2M1`** 로 패킹했습니다. 임베딩·RMSNorm은 원본 `BF16` 그대로이며, 디코드·검증 연산은 **`Mixed NVFP4A16-FP8 (HybNV4)` 기준 100% 무손실 `W4A16` 활성화 + 100% 무손실 `BF16` KV 캐시**로 동작합니다 (`16.87 GiB` 단일 `.sakp` 컨테이너).
+- **F70 통합 단일 배포 & 1:1 on-policy 20k Mega-QAT 드래프터:**
+  쉽게 포기하지 않는 끈기(Grit)·멀티스텝 툴 호출·웹검색 신뢰성을 강화한 **F70 행동 튜닝**을 런타임 LoRA 오버헤드 없이 `muse-glimmer-1.5-30b-hybnv4.sakp` 본체에 직접 병합했고(`12`문항 실전 행동 평가 `11/12` 통과 · 근성 `4/4` · 웹검색 `4/4`), 이 F70 타깃에 100% on-policy로 맞춘 20,000-step 22개 카테고리 Mega-QAT 드래프터 `dflash2-nvfp4-ko.sakp` (`1.97 GiB`)를 한 세트로 제공합니다.
+- **RTX 5090 (`32 GB`, `400 W` 고정 · `c=1` 단일 요청 실측):**
+  **`T=0` `252.6 tok/s`** (`step 13.87 ms`, `acc 3.71`) · **`T=0.35` `226.5 tok/s`** (`step 14.18 ms`, `acc 3.38`). 드래프터 죽은 VRAM `-1.87 GiB` 회수 + File7 Host 스테이징(`0–20 MiB` 제로-스파이크)으로 **순수 VRAM 무손실 BF16 KV `902,080` 토큰** (`16`슬롯 기본 `807,040` · `--host-kv-gb 1.5` 병행 시 **`1M+` 토큰**), 다중 슬롯 `c=16` 무손실 `W4A16` `776.2 tok/s` (`--auto-d2` `1,051.5 tok/s`).
+- **RTX 4090 (`24 GB`, `sm_89`) & RTX 3090 (`24 GB`, `sm_86`):**
+  동일 `.sakp` 파일 1원화(재양자화 0%). RTX 4090 순정 `24 GB`에서 `c=1` **`196.4 tok/s`** (`--no-draft` 대비 **`4.40×`**) · `c=16` `625.4 tok/s` (`sm_120a` 대비 FP4 디퀀트 오차 `0-bit`). RTX 3090(`sm_86`)은 하드웨어 전수 일치 소프트웨어 FP8/E4M3 변환(`0/256`, `0/65,536`, `0/256` 오차)으로 `0 error / 0 spill` 네이티브 빌드 완료.
+- **실기 RTX 5080 16 GB 데스크톱 검증 완료 (`SAKPUNG_C1_MAXSPEED=1` · `k=48`):**
+  실제 윈도우 데스크톱(상시 앱 `0.8–1.6 GiB` 점유 · `PCIe 5.0 ×8` 보드 `~21.2 GB/s`, 소비전력 `137 W`)에서 **`N=15`** (`peak 15,155 MiB`, **스파이크 `0 MiB`**, `161,408` 무손실 BF16 KV) 기준 `bench_muse_http.py` **`T=0` `21.7` / `T=0.35` `19.9 tok/s` (파이썬 코드 `34.3 tok/s`)**, **`N=14`** 한국어 384-tok 장문 **`24.1 tok/s` (기술 산문 `27.9 tok/s`)** 실측 확인 (`N=15`↔`N=17` 100% 비트동일). 헤드리스 `28.51 GB/s` (`N=12`) 환경에서는 **`37.7 / 32.4 tok/s`**, 풀폭 `PCIe 5.0 ×16` (`~50–55 GB/s`) 단품 보드 환산은 **데스크톱 `N=15` `~54–58 tok/s` · 헤드리스 `N=12` `~68–76 tok/s`** 입니다. 12 GB(`N=30–32`)도 `80,704` 무손실 BF16 KV로 **`15.9 tok/s` (`×8`) / `~31–33 tok/s` (`×16` 환산)** · 100% 비트동일 동작합니다.
+- **Zero-VRAM Streaming Vision & 원샷 설치:**
+  선택형 `vision-vit-bf16.safetensors` (`50L BF16 ViT`, `809` 텐서 원본, GPU 상주 **`0.000 MiB`**)로 OpenAI `image_url` 멀티모달 요청을 지원하며, 아래 `hf download` + `start_*.ps1` 한 줄로 바로 기동·`bench_muse_http.py` 실측까지 끝낼 수 있습니다.
 
 ---
 
-## What's New in `v0.3.0`
+## GPU Architecture Matrix (`50 / 40 / 30` Series Differentiation)
 
-1. **Unified F70-Aligned Target + 20k Mega-QAT Drafter:** `muse-glimmer-1.5-30b-hybnv4.sakp` bakes SAKPUNG's F70 persistence and tool/search behavioral tuning directly into `HybNV4` weights (`0` runtime LoRA overhead, `11/12` behavioral suite pass: `4/4` grit, `4/4` web-search), paired 1:1 with `dflash2-nvfp4-ko.sakp` (20,000-step 22-domain on-policy Mega-QAT + FP32 Master EMA + Post-Quant NVFP4 WiSE-FT) and bundled `drafter-lattice-v12.bin` + `shortlist-top64k.bin`.
-2. **Zero-Tradeoff `-1.87 GiB` Drafter Compaction & Zero-Spike Boot (`0–20 MiB`):** Eliminated permanent `DraftPool` VRAM retention (`-1,783.6 MiB` original File7 + `-228.5 MiB` temporary 64K `listHead` + `-29 MiB` unused Screen buffer) and switched File7 ingestion to host-mapped staging. On RTX 5090 (`32 GB`), pure-VRAM lossless BF16 KV expands to **`902,080` tokens** (`max_slots=1`, or `807,040` at `max_slots=16`) with zero speed or quality tradeoff (`SHA16` 100% bit-exact).
-3. **3-Architecture Unified Release (`sm_120a` / `sm_89` / `sm_86`):** Added native Ampere `sm_86` support via bit-exact software FP8/E4M3 conversion (`e4m3->f16`: `0/256`, `f32->e4m3`: `0/65,536`, `e2m1->f16`: `0/256` hardware parity errors). All 6 release binaries (`clean956` + `dma956` across 3 architectures) compile with **`0` errors / `0 bytes` register spill**.
-4. **16 GB & 12 GB `c=1` Max-Speed DMA Engine (`SAKPUNG_C1_MAXSPEED=1`):** Verified live on a real **Windows desktop RTX 5080 (16 GB)** alongside `0.8–1.6 GiB` of desktop apps (`0 MiB` boot spike, `161,408` lossless BF16 KV, `137 W` under load, 100% bit-exact parity across `N=15` and `N=17`). Desktop-safe defaults (`-StreamLayers 15` on 16 GB / `32` on 12 GB) work out of the box, while headless `0 MiB` servers can pass `-StreamLayers 12` / `30` for peak speed.
+Every NVIDIA architecture receives a dedicated zero-spill Windows x64 binary (`sm120a` / `sm89` / `sm86`) that loads the **exact same `Mixed NVFP4A16-FP8` `.sakp` files** with zero re-quantization:
+
+| Generation & Archive | Target GPUs | Architecture-Specific Runtime Path | Verification Status |
+| :--- | :--- | :--- | :--- |
+| **RTX 50 Series (`sm_120a`)**<br>`sakpung-muse-v0.3.0-win64-sm120a.zip` | **RTX 5090 (`32 GB`)**, **RTX 5080 (`16 GB`)**, 5070 Ti (`16 GB`), 5070 (`12 GB`) | Native Blackwell **FP4 Tensor Core** verify & `FAST_RMS` fused split-reduction (`LIVE956_FAST_RMS=1`), CUDA Graph + Split-K long-ctx verify, `c=1` Max-Speed DMA (`SAKPUNG_C1_MAXSPEED=1`) | **RTX 5090 (`400 W`) & Real RTX 5080 Desktop (`137 W`) Live Verified** · `0` errors / `0 bytes` spill |
+| **RTX 40 Series (`sm_89`)**<br>`sakpung-muse-v0.3.0-win64-sm89.zip` | **RTX 4090 (`24 GB` stock)**, 4080 (`16 GB`), 4070 Ti Super (`16 GB`), 4060 Ti (`16 GB`), 4070 Ti / 4070 (`12 GB`) | Native **Ada FP8 E4M3** hardware path + bit-exact register-level NVFP4→BF16 dequant (`0-bit` drift vs `sm_120a`), `-1.87 GiB` drafter compact + `c=1` Max-Speed DMA | **RTX 4090 stock (`v0.1`) Measured (`196.4 c=1 / 625.4 c=16`)** · `v0.3.0` `0` errors / `0 bytes` spill |
+| **RTX 30 Series (`sm_86`)**<br>`sakpung-muse-v0.3.0-win64-sm86.zip` | **RTX 3090 (`24 GB`)**, 3080 Ti (`12 GB`), 3080 (`12 GB`), 3060 (`12 GB`) | **Ampere BF16/FP16 Tensor Core** decode + exhaustive bit-exact software FP8 E4M3 (`e4m3->f16`: `0/256`, `f32->e4m3`: `0/65,536`, `e2m1->f16`: `0/256` errors) + `c=1` Max-Speed DMA | **Math Parity & Native Build Verified (`0` errors / `0 bytes` spill)** · direct card benchmark pending |
 
 ---
 
-## Quick Start (One-Shot Setup)
+## Full VRAM Tier Lineup (`12 GB → 32 GB`)
+
+All tiers use the exact same `muse-glimmer-1.5-30b-hybnv4.sakp` + `dflash2-nvfp4-ko.sakp` with **100% lossless W4A16 activations** and **100% lossless BF16 KV cache**:
+
+| VRAM Tier | Example GPUs | Launcher & Profile | Peak VRAM (Boot Spike) | Lossless BF16 KV | **`c=1` Speed (`tok/s`)** | Status |
+| :---: | :--- | :--- | :---: | :---: | :--- | :--- |
+| **`32 GB`** | **RTX 5090** | `start_5090.ps1` (`clean956`, `400 W`) | `29.74 GiB` (`0–20 MiB`) | **`902,080` VRAM** (`807K` @ 16 slots · `1M+` w/ 1.5G Host) | **`252.6` (`T=0`) / `226.5` (`T=0.35`)** · `c=16` `776.2` (`D2` `1,051.5`) | **v0.3.0 Live Verified** |
+| **`24 GB`** | **RTX 4090** (stock) | `start_4090.ps1` (`clean956_sm89`) | `23.14 GiB` | `~220K+` VRAM / **`1M` w/ 8G Host** | **`196.4` (`c=1` stock)** · `c=2` `326.4` · `c=16` `625.4` | **v0.1 Measured + v0.3 Build Verified** |
+| **`24 GB`** | **RTX 3090** | `start_3090.ps1` (`clean956_sm86`) | `< 23.0 GiB` | `~220K+` VRAM / **`1M` w/ 8G Host** | Native `sm_86` (`0`-err SW FP8) | **v0.3 Build & Math Verified** |
+| **`16 GB` (Desktop)** | **RTX 5080** · 5070 Ti · 4080 · 4070 Ti S | `start_16gb_c1.ps1` (`N=15`, `k=48`, default) | **`14.80 GiB`** (`0 MiB`, incl. desktop apps) | **`161,408`** (`8K` V + `153K` H) | **`21.7–24.1`** (**Code `34.3`**) @ `Gen5 ×8` (`~21.2 GB/s`, `137 W`) → **`~54–58`** @ `Gen5 ×16*` | **Real RTX 5080 Verified** |
+| **`16 GB` (Headless)** | **RTX 5080** / 5070 Ti (`0 MiB` idle) | `start_16gb_c1.ps1 -StreamLayers 12 -ReserveMb 2200` | **`15.09 GiB`** (`+20 MiB`) | **`161,408`** (`8K` V + `153K` H) | **`37.7` (`T=0`) / `32.4` (`T=0.35`)** @ `Gen5 ×8` (`28.51 GB/s`) → **`~68–76`** @ `Gen5 ×16*` | **v0.3.0 Certified (`92.8%` wire)** |
+| **`12 GB`** | **RTX 5070** · 4070 · 3080 12G · 3060 12G | `start_12gb_c1.ps1` (`N=32` desktop / `N=30` headless, `k=48`) | **`11.24 GiB`** (`+20 MiB`) | **`80,704`** (`4K` V + `76K` H) | **`15.9` (`T=0`)** @ `Gen5 ×8` (`28.51 GB/s`) → **`~31–33`** @ `Gen5 ×16*` | **v0.3.0 Certified (`97.5%` wire, bit-exact)** |
+
+---
+
+## Why `Mixed NVFP4A16-FP8` (`HybNV4`)? — Precision & Logit Parity
+
+![SAKPUNG Muse-Glimmer Mixed-NVFP4A16-FP8 Architecture Detail](media/SAKPUNG-Muse-Detail.png)
+
+### 1. Exact 52-Layer Mixed Weight Layout (`16.87 GiB` Single `.sakp`)
+
+- **12 Sensitive Layers (`L0–L3`, `L12–L15`, `L48–L51`):** All 5 attention projections (`Q`, `Gate`, `K`, `V`, `O`) preserved in **FP8 E4M3**; MLP (`Gate/Up/Down`) packed in **NVFP4 E2M1**.
+- **40 Interior Layers (`L4–L11`, `L16–L47`):** Both **`K` and `V` projections preserved in FP8 E4M3** (protecting RoPE/NoPE KV fidelity across long context); `Q`, `Gate`, `O`, and MLP packed in **NVFP4 E2M1**.
+- **Embeddings, RMS Norms & KV Cache:** Input embeddings and all RMS norms remain **verbatim BF16**; LM head uses lean NVFP4; default decode and speculative verification execute **100% lossless BF16 activations (`W4A16`)** and **100% lossless BF16 KV cache**.
+
+### 2. Activation Precision & Logit Divergence (`8,192` tokens + 34 functional tasks)
+
+Measured strictly against our own `Mixed NVFP4A16-FP8` (`W4A16` + `BF16 KV`) lossless baseline:
+
+| Runtime Precision Mode | Flag | Top-1 Match vs `W4A16` | Max Logit Gap (nat) | Hard Errors (`>=1.0 nat`) | Code Pass | JSON Schema Pass | Policy |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`W4A16` (Default)** | *(default)* | **`100.00%`** | **`0.000`** | **`0`** | **`9/10`** | **`10/10`** | **Default for all `c=1..16` (100% lossless)** |
+| **`D2` Mixed (`c >= 3`)** | `--auto-d2` (`sm_120a`) | **`98.91%`** | **`0.761`** | **`0 / 89 (0.0%)`** | **`9/10`** | **`10/10`** | Optional multi-user throughput boost (`c=1..2` stays 100% `W4A16`) |
+| `W4A4` Mixed | `--auto-w4a4` (`sm_120a`) | `92.53%` | `13.749` | `187 / 612 (30.6%)` | `7/10` | `10/10` | Opt-in speed-only mode |
+
+---
+
+## F70 Behavioral Tuning & On-Policy `DFlash-2 v12` Drafter
+
+- **Why F70 is baked into the main target weights:** Base 30B checkpoints can occasionally give up early on multi-step debugging tasks or omit/duplicate tool searches. SAKPUNG's **F70 behavioral tuning** (persistence/grit, multi-step tool-calling discipline, and web-search reliability without fabricated URLs) is merged directly into `muse-glimmer-1.5-30b-hybnv4.sakp` with **zero runtime LoRA overhead** (`11/12` pass on our 12-case live behavioral suite: **Grit `4/4`**, **Web Search `4/4`**, **Tool Discipline `3/4`**).
+- **1:1 On-Policy `DFlash-2 v12` Mega-QAT Drafter (`dflash2-nvfp4-ko.sakp`):** Trained for **20,000 steps** across **22 domains** (~5,300+ pure on-policy F70 trajectories + broad replay) using **FP32 Master EMA (`0.9995`) + Post-Quant NVFP4 WiSE-FT**, paired with bundled `shortlist-top64k.bin` (`16,384` active shortlist) and `drafter-lattice-v12.bin`.
+- **Zero-Tradeoff `-1.87 GiB` Drafter Compaction & `0 MiB` Boot Spike:** Eliminated permanent `DraftPool` VRAM leaks (`-1,783.6 MiB` raw File7 + `-228.5 MiB` temporary 64K `listHead` + `-29 MiB` unused Screen buffer) and switched File7 ingestion to host-mapped staging. Verified `0 MiB` load spike on both RTX 5090 (`30,428 == 30,428 MiB`) and real RTX 5080 desktop (`15,155 == 15,155 MiB`).
+
+---
+
+## Zero-VRAM Streaming Vision (`50L BF16 ViT · 0.000 MiB GPU VRAM`)
+
+Download optional `vision-vit-bf16.safetensors` (`3.58 GiB`, `809` verbatim BF16 tensors extracted with `0%` re-quantization) into `.\models` and the server auto-loads it on startup via read-only host `mmap` (`~5.0 ms` init, **`0.000 MiB` resident GPU VRAM**, FP32 50-layer residual accumulation). Send standard OpenAI `image_url` (base64 data URI) messages directly to `/v1/chat/completions`:
+
+```json
+{
+  "model": "sakpung-muse-glimmer-1.5-30b",
+  "messages": [{
+    "role": "user",
+    "content": [
+      {"type": "text", "text": "Describe the chart and key numbers in this image."},
+      {"type": "image_url", "image_url": {"url": "data:image/png;base64,<BASE64_PNG>"}}
+    ]
+  }],
+  "max_tokens": 256
+}
+```
+Pass `-NoVision` to any launcher to skip Vision loading even if the file is present.
+
+---
+
+## System Requirements & One-Shot Install (Windows x64)
 
 ### Minimum System Requirements
 
 - **OS:** Windows 10 / 11 x64
-- **GPU & Driver:** NVIDIA CUDA `12.8+` driver (`cublas64_12.dll` / `cublasLt64_12.dll` on `PATH` or installed CUDA 12.8 Toolkit)
-  - `sm120a` ZIP: RTX 5090 (32 GB) / RTX 5080 / 5070 Ti (16 GB) / RTX 5070 (12 GB)
-  - `sm89` ZIP: RTX 4090 (24 GB) / RTX 4080 / 4070 Ti Super / 4060 Ti (16 GB) / RTX 4070 Ti / 4070 (12 GB)
-  - `sm86` ZIP: RTX 3090 (24 GB) / RTX 3080 Ti / 3080 12 GB / 3060 (12 GB)
+- **GPU & CUDA:** NVIDIA RTX 50 / 40 / 30 series (`12 GB – 32 GB` VRAM) + CUDA `12.8+` driver (`cublas64_12.dll` / `cublasLt64_12.dll` on `PATH` or installed CUDA `12.8` Toolkit)
 - **System RAM:** `32 GB` minimum (`64 GB+` recommended for `1M` Host KV or 16 GB / 12 GB DMA streaming)
 - **Python:** `3.10+` with **`transformers>=5.0.0`** and **`jinja2>=3.1.0`** (`pip install -r requirements.txt`)
 - **Disk Space:** `~21 GB` text-only (`~25 GB` with Zero-VRAM Vision)
 
-### Step 1 — Download Prebuilt Runtime ZIP (`v0.3.0`)
+### 1. Download the Matching `v0.3.0` Release Archive
 
-Download the ZIP matching your GPU architecture from [Releases `v0.3.0`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.0) and extract it:
+Download from [Releases `v0.3.0`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.0) and extract:
+- **RTX 5090 / 5080 / 5070 Ti / 5070 (`sm_120a`):** `sakpung-muse-v0.3.0-win64-sm120a.zip`
+- **RTX 4090 / 4080 / 4070 Ti / 4060 Ti / 4070 (`sm_89`):** `sakpung-muse-v0.3.0-win64-sm89.zip`
+- **RTX 3090 / 3080 Ti / 3080 12G / 3060 12G (`sm_86`):** `sakpung-muse-v0.3.0-win64-sm86.zip`
 
-| Architecture | Target GPUs | Release Asset |
-| :--- | :--- | :--- |
-| **Blackwell (`sm_120a`)** | RTX 5090 · 5080 · 5070 Ti · 5070 | `sakpung-muse-v0.3.0-win64-sm120a.zip` |
-| **Ada (`sm_89`)** | RTX 4090 · 4080 · 4070 Ti · 4060 Ti · 4070 | `sakpung-muse-v0.3.0-win64-sm89.zip` |
-| **Ampere (`sm_86`)** | RTX 3090 · 3080 Ti · 3080 12G · 3060 12G | `sakpung-muse-v0.3.0-win64-sm86.zip` |
-
-### Step 2 — Install Python Dependencies & Download Exact Weights
+### 2. Install Python Dependencies & Download Exact Required Weights
 
 ```powershell
 pip install -r requirements.txt
 
-# Download exact required weights (~20.2 GB, text-only):
-hf download sakpung/Muse-Glimmer-1.5-30B-NVFP4 `
+# Required weights (~20.2 GB, text-only — F70 Mixed-NVFP4A16-FP8 target + v12 drafter):
+hf download sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8 `
   muse-glimmer-1.5-30b-hybnv4.sakp `
   dflash2-nvfp4-ko.sakp `
   config.json generation_config.json tokenizer.json tokenizer_config.json chat_template.jinja `
   --local-dir .\models
+
+# Optional: Zero-VRAM Streaming Vision (+3.58 GiB, 0.000 MiB GPU VRAM):
+hf download sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8 vision-vit-bf16.safetensors --local-dir .\models
 ```
 
-Optional Vision add-on (download into the same `.\models` folder — auto-loaded at `0.000 MiB` GPU VRAM):
-```powershell
-hf download sakpung/Muse-Glimmer-1.5-30B-NVFP4 vision-vit-bf16.safetensors --local-dir .\models
-```
-
-### Step 3 — One-Click Launch
+### 3. One-Click Launch (`http://127.0.0.1:8765/v1`)
 
 ```powershell
-# RTX 5090 (32 GB · 807K-902K pure-VRAM BF16 KV; pass -HostKvGb 1.5 for 1M+):
+# RTX 5090 (32 GB · 807K VRAM KV @ 16 slots / 902K @ 1 slot; pass -HostKvGb 1.5 for 1M+):
 .\start_5090.ps1 -ModelDir .\models
 
-# RTX 4090 (24 GB · sm89 ZIP) or RTX 3090 (24 GB · sm86 ZIP):
+# RTX 4090 (24 GB · sm89 ZIP) or RTX 3090 (24 GB · sm86 ZIP · 1M BF16 KV w/ 8 GiB Host):
 .\start_4090.ps1 -ModelDir .\models
 .\start_3090.ps1 -ModelDir .\models
 
-# 16 GB GPUs (RTX 5080 / 5070 Ti / 4080 / 4070 Ti · desktop-safe N=15, k=48):
+# 16 GB GPUs (RTX 5080 / 5070 Ti / 4080 / 4070 Ti · desktop-safe default N=15, k=48):
 .\start_16gb_c1.ps1 -ModelDir .\models
 # Headless 0-MiB 16 GB GPU (max speed N=12):
-# .\start_16gb_c1.ps1 -ModelDir .\models -StreamLayers 12 -ReserveMb 2200
+.\start_16gb_c1.ps1 -ModelDir .\models -StreamLayers 12 -ReserveMb 2200
 
-# 12 GB GPUs (RTX 5070 / 4070 / 3060 12G · desktop-safe N=32, k=48; pass -StreamLayers 30 if headless):
+# 12 GB GPUs (RTX 5070 / 4070 / 3060 12G · desktop-safe default N=32, k=48; pass -StreamLayers 30 if headless):
 .\start_12gb_c1.ps1 -ModelDir .\models
 ```
 
-### Step 4 — Verify `/health` & `/v1/chat/completions`
+### 4. Verify & Benchmark Your Own GPU
 
 ```powershell
+# Quick health & chat smoke test:
 curl.exe http://127.0.0.1:8765/health
 
 curl.exe -s http://127.0.0.1:8765/v1/chat/completions `
   -H "Content-Type: application/json" `
-  -d "{\"model\":\"sakpung-muse-glimmer-1.5-30b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello! Summarize HybNV4 in one sentence.\"}],\"max_tokens\":128,\"temperature\":0.35}"
-```
+  -d "{\"model\":\"sakpung-muse-glimmer-1.5-30b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello! Summarize Mixed NVFP4A16-FP8 in one sentence.\"}],\"max_tokens\":128,\"temperature\":0.35}"
 
-To run the built-in `c=1` benchmark on your GPU:
-```powershell
+# Built-in zero-dependency c=1 benchmark (T=0 + T=0.35 + SHA-16 determinism check):
 python .\bench_muse_http.py --url http://127.0.0.1:8765 --max-tokens 384
 ```
 
-**OpenAI Client Setup (Open WebUI / Cherry Studio / SillyTavern):**
-- **Base URL:** `http://127.0.0.1:8765/v1`
-- **API Key:** any non-empty string (or set `SAKPUNG_API_KEY` env var to enforce Bearer auth)
-- **Model ID:** `sakpung-muse-glimmer-1.5-30b`
+**OpenAI Client Connection (Open WebUI / Cherry Studio / SillyTavern / Cursor / Cline):**
+- **Base URL:** `http://127.0.0.1:8765/v1` · **API Key:** any string (or set `SAKPUNG_API_KEY` env var to enforce Bearer auth) · **Model ID:** `sakpung-muse-glimmer-1.5-30b`
+- Supports OpenAI `tools` / `tool_calls` via built-in **ATEM XML ↔ OpenAI Tool-Call Bridge**, streaming SSE, and `/metrics`.
 
-### Troubleshooting FAQ (4-Line Quick Fixes)
+### Troubleshooting FAQ
 
 1. **`cublas64_12.dll` not found:** Install CUDA `12.8` Runtime/Toolkit and ensure `C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\bin` is in `PATH`.
-2. **`TokenizersBackend` or `jinja2` error:** Ensure `transformers>=5.0.0` and `jinja2>=3.1.0` are installed (`pip install -U -r requirements.txt`).
-3. **VRAM tight on a 16 GB or 12 GB desktop GPU:** If heavy desktop apps use `>1.6 GiB` VRAM, raise `-StreamLayers` by 1–2 (e.g. `.\start_16gb_c1.ps1 -ModelDir .\models -StreamLayers 17`, verified `0 MiB` spike at `14.6 GiB` total including desktop apps).
+2. **`TokenizersBackend` or `jinja2` error:** Install **`transformers>=5.0.0`** and **`jinja2>=3.1.0`** (`pip install -U -r requirements.txt`).
+3. **VRAM tight on a 16 GB / 12 GB Windows desktop:** If browser/games/Discord use `>1.6 GiB` VRAM, increase `-StreamLayers` by 1–2 (e.g. `.\start_16gb_c1.ps1 -ModelDir .\models -StreamLayers 17`, verified `0 MiB` spike at `14.61 GiB` total including desktop apps).
 4. **Port `8765` or `8095` already in use:** Pass `-Port 8766 -BackendPort 8096` to any `start_*.ps1` launcher.
 
 ---
 
 ## Certified Benchmarks (`c=1` Primary · Own Lossless W4A16 + BF16 KV Baseline)
 
-> **Precision Policy:** All default measurements below run **100% lossless BF16 activations (`W4A16`)** and **100% lossless BF16 KV cache** over the identical `HybNV4` (NVFP4 + FP8) container. Every speed figure is measured against our own engine baselines only.
+> All figures below are measured strictly against our own engine baselines with **100% lossless W4A16 activations** and **100% lossless BF16 KV cache**.
 
 ### 1. RTX 5090 (`32 GB` · `sm_120a` · `400.00 W` Fixed · `clean956`)
 
@@ -137,53 +207,62 @@ python .\bench_muse_http.py --url http://127.0.0.1:8765 --max-tokens 384
 | Multi-user Paged KV (`v0.1` cert) | `c=2` / `c=16` (`W4A16`) | `394.4` / `776.2` | `26.24` / `42.95` | — | `6.24` / `2.92` | `< 30.5 GiB` | `807K–902K` VRAM / `1M+` w/ Host | bit-exact |
 | Multi-user `--auto-d2` (`c>=3`) | `c=16` (`D2` opt-in) | `1,051.5` | `31.53` | — | `2.90` | `< 30.5 GiB` | `807K–902K` VRAM / `1M+` w/ Host | `98.91%` top-1 |
 
-### 2. RTX 4090 (`24 GB` · `sm_89` · Same `.sakp` Files)
+### 2. Stock RTX 4090 (`24 GB` · `sm_89` · Same `.sakp` Files)
 
-Measured on stock RTX 4090 (`24 GB`, `v0.1` baseline — `0-bit` FP4 dequant drift vs `sm_120a`, `SHA16=d1ca5c937f805309`):
-
-| Mode | Concurrency | **Measured Gen (`tok/s`)** | Step (`ms`) | Acc / Step | Notes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **`W4A16 + DFlash-2` (`--max-slots 8`)** | **`c=1`** | **`196.1–196.4`** | `25.70` | `5.35` | `4.40×` over `--no-draft` (`44.6 tok/s`); `v0.3.0` `-1.87 GiB` compact expands VRAM KV to `~220K+` (`1M` w/ Host KV) |
-| `W4A16 + DFlash-2` | `c=2` / `c=16` | `326.4` / `625.4` | `30.63` / `53.14` | `6.24` / `2.94` | 100% lossless W4A16 + BF16 KV |
+| Concurrency / Mode | Draft `k` | **Measured Gen (`tok/s`)** | Step (`ms`) | Acc / Step | TTFT p50 (`ms`) | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`c=1` W4A16 + DFlash-2** (`--max-slots 8`) | `16` | **`196.1–196.4`** | `25.70` | `5.35` | `39.6` | **`4.40×`** over `--no-draft` (`44.6 tok/s`); `0-bit` FP4 drift vs `sm_120a` |
+| `c=2` / `c=8` / `c=16` W4A16 + DFlash-2 | `16 / 4 / 4` | `326.4` / `511.7` / **`625.4`** | `30.6` / `36.0` / `53.1` | `6.24 / 3.02 / 2.94` | `60.7–394.9` | `v0.3.0` `-1.87 GiB` compact expands VRAM KV to `~220K+` (`1M` w/ Host KV) |
 
 ### 3. Real RTX 5080 (16 GB) & 16 GB / 12 GB `c=1` Max-Speed DMA (`SAKPUNG_C1_MAXSPEED=1`, `k=48`)
 
 ![SAKPUNG Muse-Glimmer DMA Scaling](media/SAKPUNG-Muse-DMA.png)
 
-> **PCIe Measurement Disclosure:** Real RTX 5080 desktop tests ran on a motherboard bifurcated to **PCIe 5.0 ×8 (`~21.2 GB/s` sustained H2D)** with `0.8–1.6 GiB` of live Windows desktop apps active (`137 W` load). Headless `N=12` / `N=30` tests ran on **PCIe 5.0 ×8 (`28.51 GB/s`)** under strict 16 GB / 12 GB VRAM caps. Because total step time is `92.8%–97.5%` PCIe wire-bound, single-GPU **PCIe 5.0 ×16 (`~50–55 GB/s`)** figures are shown separately as bandwidth-scaled estimates.
+> **PCIe Bandwidth Disclosure:** Real RTX 5080 desktop tests ran on a motherboard bifurcated to **PCIe 5.0 ×8 (`~21.2 GB/s` sustained H2D)** with `0.8–1.6 GiB` of live Windows desktop apps running (`137 W` load). Headless `N=12` / `N=30` tests ran on **PCIe 5.0 ×8 (`28.51 GB/s`)** under strict 16 GB / 12 GB VRAM caps. Because total step time is `92.8%–97.5%` PCIe wire-bound, single-GPU **PCIe 5.0 ×16 (`~50–55 GB/s`)** numbers are shown separately as bandwidth-scaled projections.
 
-| Hardware & Profile | Peak / Steady VRAM | Lossless BF16 KV | **Measured (`PCIe 5.0 ×8`)** | Step (`ms`) / Notes | **Projected `PCIe 5.0 ×16`** | SHA-16 Parity |
+| Hardware & Profile | Peak / Steady VRAM | Lossless BF16 KV | **Measured (`PCIe 5.0 ×8`)** | Step (`ms`) / Notes | **Projected `PCIe 5.0 ×16*`** | SHA-16 Parity |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Real RTX 5080 Desktop (`N=15, k=48`, default)** | **`15.16 / 15.16 GiB`** (`0M` spike, incl. desktop) | **`161,408` tok** (`8K` V + `153K` H) | **`21.69` (`T=0`) / `19.91` (`T=0.35`)** · **Code `34.30 tok/s`** | `~21.2 GB/s` ×8 · `137 W` | **`~54–58 tok/s`** | `53d551ac199b100f` |
-| **Real RTX 5080 Desktop (`N=14, k=48`, KO 384)** | **`15.22 / 15.22 GiB`** (`0M` spike, incl. desktop) | **`161,408` tok** (`8K` V + `153K` H) | **`24.13 tok/s`** · **Tech prose `27.93 tok/s`** | `151.9 ms` (`ver 148.1 / drf 3.4`, `acc 3.82`) | **`~58–62 tok/s`** | bit-exact |
-| **Real RTX 5080 Desktop (`N=17, k=48`, extra margin)** | **`14.61 / 14.61 GiB`** (`0M` spike, incl. desktop) | **`161,408` tok** (`8K` V + `153K` H) | **`19.95 tok/s`** (`T=0`) · **Code `31.08 tok/s`** | `2.47 GiB` free margin · `132 W` | **`~48–52 tok/s`** | `53d551ac199b100f` (**100% match vs N=15**) |
-| **Headless 16 GB (`N=12, k=48`, `28.51 GB/s`)** | **`15.09 / 15.07 GiB`** (`+20M`) | **`161,408` tok** (`8K` V + `153K` H) | **`37.67` (`T=0`) / `32.35` (`T=0.35`)** | `101.76 ms` (`92.8%` wire eff) | **`~68–76 tok/s`** (`T=0.35 ~60–65`) | `54303ae54f821453` |
-| **Headless 12 GB (`N=30, k=48`, `28.51 GB/s`)** | **`11.24 / 11.22 GiB`** (`+20M`) | **`80,704` tok** (`4K` V + `76K` H) | **`15.86 tok/s`** (`T=0`) | `241.99 ms` (`97.5%` wire eff) | **`~31–33 tok/s`** | `54303ae54f821453` (**100% match vs N=12**) |
+| **Real RTX 5080 Desktop (`N=15`, default)** | **`14.80 / 14.80 GiB`** (`0M` spike, incl. desktop) | **`161,408`** (`8K` V + `153K` H) | **`21.69` (`T=0`) / `19.91` (`T=0.35`)** · **Code `34.30`** | `~21.2 GB/s` ×8 · `137 W` | **`~54–58 tok/s`** | `53d551ac199b100f` |
+| **Real RTX 5080 Desktop (`N=14`, KO-384)** | **`15.22 / 15.22 GiB`** (`0M` spike, incl. desktop) | **`161,408`** (`8K` V + `153K` H) | **`24.13 tok/s`** · **Tech prose `27.93`** | `151.9 ms` (`ver 148.1 / drf 3.4`, `acc 3.82`) | **`~58–62 tok/s`** | bit-exact |
+| **Real RTX 5080 Desktop (`N=17`, safe)** | **`14.61 / 14.61 GiB`** (`0M` spike, incl. desktop) | **`161,408`** (`8K` V + `153K` H) | **`19.95 tok/s`** (`T=0`) · **Code `31.08`** | `2.47 GiB` free margin · `132 W` | **`~48–52 tok/s`** | `53d551ac199b100f` (**100% match**) |
+| **Headless 16 GB (`N=12`, `28.51 GB/s`)** | **`15.09 / 15.07 GiB`** (`+20M`) | **`161,408`** (`8K` V + `153K` H) | **`37.67` (`T=0`) / `32.35` (`T=0.35`)** | `101.76 ms` (`92.8%` wire eff) | **`~68–76 tok/s`** (`T=0.35 ~60–65`) | `54303ae54f821453` |
+| **Headless 12 GB (`N=30`, `28.51 GB/s`)** | **`11.24 / 11.22 GiB`** (`+20M`) | **`80,704`** (`4K` V + `76K` H) | **`15.86 tok/s`** (`T=0`) | `241.99 ms` (`97.5%` wire eff) | **`~31–33 tok/s`** | `54303ae54f821453` (**100% match**) |
 
 ---
 
-## Architecture & Precision Details
+## Production Verification, Determinism & Soak Matrix
 
-![SAKPUNG Muse-Glimmer Architecture Detail](media/SAKPUNG-Muse-Detail.png)
+| Verification Gate | Verified Result |
+| :--- | :--- |
+| **Public Release E2E (RTX 5090 · No Auth)** | Downloaded public `v0.3.0` ZIP + HF files verbatim → `start_5090.ps1` (`0 MiB` spike, `807K` KV, `bench_muse_http.py` `219.6 tok/s` / Code `331.0`) + `start_16gb_c1.ps1` (`0 MiB` spike, bit-exact reply). |
+| **Public Release E2E (Real RTX 5080 Desktop)** | Fresh clean `uv` venv (`transformers 5.27.1` + `jinja2`) + public HF download (`SHA-256` match) → `N=15`, `N=17`, `N=14` all booted with `0 MiB` spike and `100%` bit-exact parity (`53d551ac199b100f`). |
+| **Cross-Architecture Parity (`sm_120a` / `sm_89` / `sm_86`)** | `sm_89` vs `sm_120a`: `0-bit` FP4 dequant drift (`d1ca5c937f805309`); `sm_86` exhaustive SW FP8/FP4 audit: `0/256` (`e4m3->f16`), `0/65,536` (`f32->e4m3`), `0/256` (`e2m1->f16`). |
+| **Live 100-Turn Continuous Soak (RTX 5090)** | **`100/100` turns** completed in `183.7 s`, `12,159+` max prompt tokens (`5+` SWA 2,048 wraparounds), `0` crashes, `0` KV leaks. |
+| **HTTP/SSE Production Hardening (5090 & 4090)** | **`9/9` PASS on both GPUs:** CORS `OPTIONS 204`, Bearer Auth `401/200`, mixed `c=4` text+vision, 128K E2E, OpenAI `tools` ↔ ATEM XML roundtrip. |
 
-- **HybNV4 (`16.87 GiB` single `.sakp`):** 12 sensitive layers (`L0–L3`, `L12–L15`, `L48–L51`) keep all 5 attention projections (`Q/Gate/K/V/O`) in FP8 E4M3; the remaining 40 layers keep `K/V` in FP8 E4M3 and `Q/Gate/O/MLP` in NVFP4 E2M1; embeddings & RMS norms remain verbatim BF16.
-- **Zero-VRAM Streaming Vision:** `vision-vit-bf16.safetensors` (`809` verbatim BF16 tensors) streams read-only via host `mmap` with FP32 50-layer residual accumulation (`0.000 MiB` resident GPU VRAM).
-- **Baked F70 Behavioral Tuning:** Persistence, multi-step tool calling, and web-search reliability are merged directly into `muse-glimmer-1.5-30b-hybnv4.sakp` (`11/12` behavioral eval: `4/4` grit, `4/4` web-search) with zero runtime LoRA overhead, and `dflash2-nvfp4-ko.sakp` is distilled 100% on-policy against this exact target.
+---
+
+## Inside the Container & Repository Layout
+
+- **`.sakp` Single-File Format (`SAKPUNG1` magic):** 64-byte aligned tensor payloads + JSON header (`muse-glimmer-1.5-30b-hybnv4.sakp` `18,111,278,336 B` · `dflash2-nvfp4-ko.sakp` `2,110,096,212 B`, 153-tensor NVFP4 layout). Zero external shards or split checkpoints.
+- **HTTP Bridge Endpoints (`sakpung_muse_http_server.py`):** `GET /health`, `GET /metrics`, `GET /v1/models`, `POST /v1/chat/completions` (SSE streaming + non-streaming + `tools` + `image_url`), `OPTIONS /*`.
+- **Repository Files:**
+  - `README.md`, `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `requirements.txt`
+  - `SHA256SUMS.txt` (GitHub Release ZIPs) · `MODEL-SHA256SUMS.txt` (Hugging Face weights & tables)
+  - `benchmarks/summary-v030.json` · `tools/bench_muse_http.py` · `media/SAKPUNG-Muse-{RTX,Detail,DMA}.png`
 
 ---
 
 ## Honest Limitations
 
-- **Direct `sm_86` (RTX 3090 / 3060 12 GB) & True `PCIe 5.0 ×16` Card Timings:** All 6 binaries (`sm_120a`, `sm_89`, `sm_86`) compiled cleanly with `0` errors / `0 bytes` register spill and `0`-error software E4M3 math audit (`0/256`, `0/65,536`, `0/256`), and real RTX 5080 (16 GB) hardware was verified live on a PCIe 5.0 ×8 desktop board (`21.7–24.1 tok/s` wall, `34.3 tok/s` Python code). Direct standalone RTX 3090 and full-width `PCIe 5.0 ×16` RTX 5080 / 5070 Ti wall-clock timings remain to be confirmed (community reports via `bench_muse_http.py` are welcome!).
+- **Direct `sm_86` (RTX 3090 / 3060 12 GB) & True Full-Width `PCIe 5.0 ×16` Card Timings:** All 6 binaries (`sm_120a`, `sm_89`, `sm_86`) compiled cleanly with `0` errors / `0 bytes` register spill and `0`-error software E4M3 math audit, and real RTX 5080 (16 GB) hardware was verified live on a PCIe 5.0 ×8 desktop board (`21.7–24.1 tok/s` wall, `34.3 tok/s` Python code). Direct standalone RTX 3090 and full-width `PCIe 5.0 ×16` RTX 5080 / 5070 Ti wall-clock timings remain to be confirmed (community reports via `bench_muse_http.py` are welcome!).
 - **`16 GB / 12 GB` DMA Mode is `c=1` Only:** `SAKPUNG_C1_MAXSPEED=1` intentionally drops multi-user (`c>1`) batching to reclaim `~330 MiB` and maximize single-request speed. Use `sakpung_muse_server.exe` (`clean956`) on `24 GB / 32 GB` GPUs for `c=1..16` concurrency.
 - **Windows x64 Only:** Prebuilt binaries target Windows x64 + CUDA `12.8+`.
 
 ---
 
-## License & Staged Release Scope
+## License, Attribution & Source Scope
 
 - **License:** Apache License, Version 2.0 (see [LICENSE](LICENSE), [NOTICE](NOTICE), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
-- **Source & Binary Release Scope:**
-  - [`sakpung-muse-v0.1.0-source.zip`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.0) provides the clean-room Apache-2.0 core CUDA/C++ runtime, `.sakp` container packer, vision extractor, and OpenAI/ATEM HTTP bridge source.
-  - `sakpung-muse-v0.3.0-win64-{sm120a,sm89,sm86}.zip` provide the staged acceleration prebuilt Windows x64 binaries (`clean956` + `dma956`), `v12` drafter lattice/shortlist tables, and one-click PowerShell launchers.
-- **Checksums:** See [SHA256SUMS.txt](SHA256SUMS.txt) (release ZIPs) and [MODEL-SHA256SUMS.txt](MODEL-SHA256SUMS.txt) (Hugging Face weights).
+- **Upstream Attribution:** `meta-models/Muse-Glimmer-1.5-30B` (Apache-2.0) & `Blackfrost-Research/Muse-Glimmer-1.5-30B-DERISKED` (Apache-2.0).
+- **SAKPUNG Contributions:** F70 behavioral merge, `Mixed NVFP4A16-FP8` (`HybNV4`) `.sakp` packing, 20k Mega-QAT `DFlash-2` drafter, Zero-VRAM Streaming Vision loader, `sm_120a / sm_89 / sm_86` CUDA runtimes, and `c=1` Max-Speed DMA engine (`https://sakpung.com`).
