@@ -202,14 +202,39 @@ hf download sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8 vision-vit-bf16.safe
 
 ### 4. Verify & Benchmark Your Own GPU
 
+#### 한국어 응답 확인 · Korean chat test (PowerShell)
+
+서버가 준비되면 새 PowerShell 창에서 아래 코드를 실행하세요. 첫 줄에 `ok`, 다음 줄에 `삭풍 한글 확인`이 나오면 성공입니다. 서버 포트를 바꿨다면 `$base`도 맞춰 주세요.
+
+Run this in a second PowerShell window after the local server starts. Expect `ok` followed by `삭풍 한글 확인`.
+
 ```powershell
-# Quick health & chat smoke test:
-curl.exe http://127.0.0.1:8765/health
+$base = 'http://127.0.0.1:8765'
+(Invoke-RestMethod -Uri "$base/health").status
 
-curl.exe -s http://127.0.0.1:8765/v1/chat/completions `
-  -H "Content-Type: application/json" `
-  -d "{\"model\":\"sakpung-muse-glimmer-1.5-30b\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello! Summarize Mixed NVFP4A16-FP8 in one sentence.\"}],\"max_tokens\":128,\"temperature\":0.35}"
+$json = @{
+    model = 'sakpung-muse-glimmer-1.5-30b'
+    messages = @(@{ role = 'user'; content = '다음 문구만 그대로 출력해 주세요. 삭풍 한글 확인' })
+    temperature = 0
+    max_tokens = 1024
+    stream = $false
+} | ConvertTo-Json -Depth 5 -Compress
 
+$request = @{
+    Uri = "$base/v1/chat/completions"
+    Method = 'Post'
+    ContentType = 'application/json; charset=utf-8'
+    Body = [System.Text.Encoding]::UTF8.GetBytes($json)
+}
+$reply = Invoke-RestMethod @request
+$reply.choices[0].message.content
+```
+
+> **Windows PowerShell 5.1** — 한글이 `???`로 바뀌면 위 예제처럼 요청 본문을 UTF-8 바이트로 보내세요. 한글이 들어간 `.ps1` 파일은 **UTF-8 with BOM**으로 저장하세요.
+>
+> Send the JSON as UTF-8 bytes to preserve non-ASCII text. If you save this example as a `.ps1` file for Windows PowerShell 5.1, use **UTF-8 with BOM**.
+
+```powershell
 # Built-in zero-dependency c=1 benchmark (T=0 + T=0.35 + SHA-16 determinism check):
 python .\bench_muse_http.py --url http://127.0.0.1:8765 --max-tokens 384
 ```
