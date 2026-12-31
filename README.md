@@ -214,9 +214,14 @@ curl.exe -s http://127.0.0.1:8765/v1/chat/completions `
 python .\bench_muse_http.py --url http://127.0.0.1:8765 --max-tokens 384
 ```
 
-**OpenAI Client Connection (Open WebUI / Cherry Studio / SillyTavern / Cursor / Cline):**
-- **Base URL:** `http://127.0.0.1:8765/v1` · **API Key:** any string (or set `SAKPUNG_API_KEY` env var to enforce Bearer auth) · **Model ID:** `sakpung-muse-glimmer-1.5-30b`
-- Supports OpenAI `tools` / `tool_calls` via built-in **ATEM XML ↔ OpenAI Tool-Call Bridge**, streaming SSE, and `/metrics`.
+**Multi-Protocol Client Connection (OpenAI Chat + OpenAI Responses / Codex + Anthropic Messages / Claude Code):**
+- **OpenAI Chat Completions (`POST /v1/chat/completions` — Open WebUI / Cherry Studio / SillyTavern / Cursor / Cline / Pi):**
+  - **Base URL:** `http://127.0.0.1:8765/v1` · **API Key:** any string (or set `SAKPUNG_API_KEY`) · **Model ID:** `sakpung-muse-glimmer-1.5-30b`
+- **Anthropic Messages API (`POST /v1/messages`, `/v1/messages/count_tokens` — Claude Code):**
+  - Set `ANTHROPIC_BASE_URL=http://127.0.0.1:8765` (no `/v1` suffix), `ANTHROPIC_API_KEY=sakpung`, model `sakpung-muse-glimmer-1.5-30b` (supports `x-api-key`, streaming SSE, `thinking`, `tool_use`/`tool_result`, and Zero-VRAM Vision).
+- **OpenAI Responses API (`POST /v1/responses` — Codex CLI):**
+  - Point `OPENAI_BASE_URL=http://127.0.0.1:8765/v1`, model `sakpung-muse-glimmer-1.5-30b` (supports `instructions`, streaming SSE `response.*` events, `function_call`/`function_call_output`, and `custom` tools).
+- **Remote / LAN / Tailscale Access:** Pass `-ListenHost 0.0.0.0` to any `start_*.ps1` launcher (default binds loopback `127.0.0.1` only).
 
 ### Troubleshooting FAQ
 
@@ -280,7 +285,7 @@ python .\bench_muse_http.py --url http://127.0.0.1:8765 --max-tokens 384
 ## Inside the Container & Repository Layout
 
 - **`.sakp` Single-File Format (`SAKPUNG1` magic):** 64-byte aligned tensor payloads + JSON header (`muse-glimmer-1.5-30b-hybnv4.sakp` `18,111,278,336 B` · `dflash2-nvfp4-ko.sakp` `2,110,096,212 B`, 153-tensor NVFP4 layout). Zero external shards or split checkpoints.
-- **HTTP Bridge Endpoints (`sakpung_muse_http_server.py`):** `GET /health`, `GET /metrics`, `GET /v1/models`, `POST /v1/chat/completions` (SSE streaming + non-streaming + `tools` + `image_url`), `OPTIONS /*`.
+- **HTTP Bridge Endpoints (`sakpung_muse_http_server.py`):** `GET /health`, `GET /metrics`, `GET /v1/models`, `POST /v1/chat/completions`, `POST /v1/responses` (OpenAI Responses / Codex CLI), `POST /v1/messages` & `POST /v1/messages/count_tokens` (Anthropic Messages / Claude Code), `OPTIONS /*` — all supporting SSE streaming, tool calling, and Zero-VRAM Vision.
 - **Repository Files:**
   - `README.md`, `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`, `requirements.txt`
   - `SHA256SUMS.txt` (GitHub Release ZIPs) · `MODEL-SHA256SUMS.txt` (Hugging Face weights & tables)
