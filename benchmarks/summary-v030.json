@@ -1,0 +1,118 @@
+{
+  "release": "v0.3.0",
+  "date": "2026-12-31",
+  "model": "Muse-Glimmer-1.5-30B-NVFP4 (F70-Merged HybNV4: 12L full FP8 attn + 40L FP8 K/V + NVFP4 MLP)",
+  "precision_policy": "HybNV4 (NVFP4/FP8) Lossless W4A16 Activations + 100% Lossless BF16 KV Cache",
+  "drafter": "dflash2-nvfp4-ko.sakp (v12 20,000-step 22-domain F70 on-policy Mega-QAT + drafter-lattice-v12.bin)",
+  "rtx5090_400w_clean956": {
+    "gpu": "NVIDIA GeForce RTX 5090 32 GB (sm_120a, 400.00 W fixed)",
+    "peak_vram_gib": 29.74,
+    "steady_vram_gib": 29.72,
+    "boot_spike_mib": 20.0,
+    "kv_vram_only_tokens": 902080,
+    "kv_with_1p5gib_host_tokens": 1000000,
+    "c1_t0_greedy_tok_s": 252.58,
+    "c1_t0_step_ms": 13.873,
+    "c1_t0_verify_ms": 12.302,
+    "c1_t0_draft_ms": 1.433,
+    "c1_t0_acc": 3.706,
+    "c1_t0_sha16": "e9eef3df3ce59e7c",
+    "c1_t035_sampling_tok_s": 226.52,
+    "c1_t035_step_ms": 14.177,
+    "c1_t035_acc": 3.3816,
+    "c1_t035_sha16": "1ea6b3e444ad0ca3"
+  },
+  "rtx4090_stock_sm89": {
+    "gpu": "NVIDIA GeForce RTX 4090 24 GB (sm_89, stock baseline)",
+    "c1_w4a16_dflash2_tok_s": 196.4,
+    "c1_w4a16_no_draft_tok_s": 44.6,
+    "c2_w4a16_dflash2_tok_s": 326.4,
+    "c16_w4a16_dflash2_tok_s": 625.4,
+    "fp4_dequant_drift_vs_sm120": "0 bits (d1ca5c937f805309)"
+  },
+  "ampere_sm86_audit": {
+    "target": "RTX 3090 / 3080 Ti / 3060 12 GB (sm_86, zero register spill)",
+    "e4m3_to_f16_errors": "0 / 256",
+    "f32_to_e4m3_errors": "0 / 65536",
+    "e2m1_to_f16_errors": "0 / 256",
+    "real_card_benchmark": "pending direct RTX 3090 measurement"
+  },
+  "dma_c1_maxspeed_16gb": {
+    "profile": "SAKPUNG_C1_MAXSPEED=1, N=12 stream layers, k=48 wide tree, max_slots=1",
+    "peak_vram_gib": 15.09,
+    "steady_vram_gib": 15.07,
+    "boot_spike_mib": 20.0,
+    "kv_global_tokens": 161408,
+    "kv_vram_tokens": 8192,
+    "kv_host_tokens": 153216,
+    "measured_pcie5_x8_gbps": 28.51,
+    "measured_x8_t0_tok_s": 37.67,
+    "measured_x8_t0_step_ms": 101.758,
+    "measured_x8_t0_wire_eff_pct": 92.8,
+    "measured_x8_t0_sha16": "54303ae54f821453",
+    "measured_x8_t035_tok_s": 32.35,
+    "measured_x8_t035_sha16": "6d5535f9b9ec1a65",
+    "projected_pcie5_x16_t0_tok_s": "72-76",
+    "projected_pcie5_x16_t035_tok_s": "62-65"
+  },
+  "dma_c1_maxspeed_12gb": {
+    "profile": "SAKPUNG_C1_MAXSPEED=1, N=30 stream layers, k=48 wide tree, max_slots=1",
+    "peak_vram_gib": 11.24,
+    "steady_vram_gib": 11.22,
+    "boot_spike_mib": 20.0,
+    "kv_global_tokens": 80704,
+    "kv_vram_tokens": 4096,
+    "kv_host_tokens": 76608,
+    "measured_pcie5_x8_gbps": 28.51,
+    "measured_x8_t0_tok_s": 15.86,
+    "measured_x8_t0_step_ms": 241.99,
+    "measured_x8_t0_wire_eff_pct": 97.5,
+    "measured_x8_t0_sha16": "54303ae54f821453",
+    "bit_exact_vs_16gb_n12": true,
+    "projected_pcie5_x16_t0_tok_s": "31-33"
+  },
+  "wide_tree_sweep_16gb_n14_x8": [
+    {
+      "k": 16,
+      "acc": 3.6217,
+      "step_ms": 118.409,
+      "wall_tok_s": 29.85
+    },
+    {
+      "k": 32,
+      "acc": 3.9711,
+      "step_ms": 121.69,
+      "wall_tok_s": 31.78
+    },
+    {
+      "k": 48,
+      "acc": 4.1538,
+      "step_ms": 117.481,
+      "wall_tok_s": 34.38
+    },
+    {
+      "k": 64,
+      "acc": 4.1005,
+      "step_ms": 118.52,
+      "wall_tok_s": 33.74
+    }
+  ],
+  "release_zips": {
+    "sakpung-muse-v0.1.0-source.zip": {
+      "bytes": 316155,
+      "sha256": "e596f18625faf4937b131f42ecbde533cfe36076c78af7d1a54628cb3ca17080"
+    },
+    "sakpung-muse-v0.3.0-win64-sm120a.zip": {
+      "bytes": 15512873,
+      "sha256": "23838556d5b7b646a92008b97b2a1d62d9e77dbf17ba78c8cff9651cdecc7794"
+    },
+    "sakpung-muse-v0.3.0-win64-sm86.zip": {
+      "bytes": 12398852,
+      "sha256": "a56f0fbf40212da638070d6b4abb524eaa33887a09e115ee2a2dbf856b168472"
+    },
+    "sakpung-muse-v0.3.0-win64-sm89.zip": {
+      "bytes": 11329276,
+      "sha256": "f878f8bb1351dcfa0c4e217e30406c8953af58c74ca0a6ff3a84ca3d27502403"
+    }
+  }
+}
