@@ -99,20 +99,42 @@
   ],
   "release_zips": {
     "sakpung-muse-v0.1.0-source.zip": {
-      "bytes": 316155,
-      "sha256": "e596f18625faf4937b131f42ecbde533cfe36076c78af7d1a54628cb3ca17080"
+      "bytes": 316166,
+      "sha256": "ab4bb5a38e0f9a32b8b03532d718da3a8dd2c7a61bae1897b9856f062bdfec45"
     },
     "sakpung-muse-v0.3.0-win64-sm120a.zip": {
-      "bytes": 15512873,
-      "sha256": "23838556d5b7b646a92008b97b2a1d62d9e77dbf17ba78c8cff9651cdecc7794"
+      "bytes": 15513105,
+      "sha256": "ab43d23c19d82daa739a554990928e5e6045a234d3f1f1598b551ff56ed5d889"
     },
     "sakpung-muse-v0.3.0-win64-sm86.zip": {
-      "bytes": 12398852,
-      "sha256": "a56f0fbf40212da638070d6b4abb524eaa33887a09e115ee2a2dbf856b168472"
+      "bytes": 12398976,
+      "sha256": "ef98d82e852abaea10b9cc926556b8154ad6d8bd4c503a0585c49b6ead8f0415"
     },
     "sakpung-muse-v0.3.0-win64-sm89.zip": {
-      "bytes": 11329276,
-      "sha256": "f878f8bb1351dcfa0c4e217e30406c8953af58c74ca0a6ff3a84ca3d27502403"
+      "bytes": 11329508,
+      "sha256": "4073ed1123e2554d77dce7ad83fa32227ecef2ef55f2b6cc10bcbeefc35e1a1a"
     }
+  },
+  "rtx5080_real_hw_desktop_pcie5x8": {
+    "gpu": "NVIDIA GeForce RTX 5080 16 GB (sm_120a, Windows Desktop ~0.8-1.6 GiB apps active, PCIe 5.0 x8 ~21.2 GB/s sustained H2D, 137 W under load)",
+    "n15_desktop_default_bench_4prompt_t0_tok_s": 21.69,
+    "n15_desktop_default_bench_4prompt_t035_tok_s": 19.91,
+    "n15_python_code_t0_tok_s": 34.3,
+    "n15_python_code_t035_tok_s": 31.0,
+    "n15_peak_vram_mib_incl_desktop": 15155,
+    "n15_boot_spike_mib": 0,
+    "n15_kv_global_tokens": 161408,
+    "n15_t0_sha16": "53d551ac199b100f",
+    "n17_bench_4prompt_t0_tok_s": 19.95,
+    "n17_t0_sha16": "53d551ac199b100f",
+    "n17_bit_exact_vs_n15": true,
+    "n14_ko384_wall_tok_s": 24.13,
+    "n14_ko384_tech_prose_tok_s": 27.93,
+    "n14_avg_verify_ms": 148.07,
+    "n14_avg_draft_ms": 3.39,
+    "n14_avg_step_ms": 151.9,
+    "n14_avg_accepted": 3.8155,
+    "n14_peak_vram_mib_incl_desktop": 15587,
+    "n14_boot_spike_mib": 0
   }
 }
