@@ -31,8 +31,8 @@
   **`T=0` `252.6 tok/s`** (`step 13.87 ms`, `acc 3.71`) · **`T=0.35` `226.5 tok/s`** (`step 14.18 ms`, `acc 3.38`). 드래프터 죽은 VRAM `-1.87 GiB` 회수 + File7 Host 스테이징(`0–20 MiB` 제로-스파이크)으로 **순수 VRAM 무손실 BF16 KV `902,080` 토큰** (`16`슬롯 기본 `807,040` · `--host-kv-gb 1.5` 병행 시 **`1M+` 토큰**), 다중 슬롯 `c=16` 무손실 `W4A16` `776.2 tok/s` (`--auto-d2` `1,051.5 tok/s`).
 - **RTX 4090 (`24 GB`, `sm_89`) & RTX 3090 (`24 GB`, `sm_86`):**
   동일 `.sakp` 파일 1원화(재양자화 0%). RTX 4090 순정 `24 GB`에서 `c=1` **`196.4 tok/s`** (`--no-draft` 대비 **`4.40×`**) · `c=16` `625.4 tok/s` (`sm_120a` 대비 FP4 디퀀트 오차 `0-bit`). RTX 3090(`sm_86`)은 하드웨어 전수 일치 소프트웨어 FP8/E4M3 변환(`0/256`, `0/65,536`, `0/256` 오차)으로 `0 error / 0 spill` 네이티브 빌드 완료.
-- **실기 RTX 5080 16 GB 데스크톱 검증 완료 (`SAKPUNG_C1_MAXSPEED=1` · `k=48`):**
-  실제 윈도우 데스크톱(상시 앱 `0.8–1.6 GiB` 점유 · `PCIe 5.0 ×8` 보드 `~21.2 GB/s`, 소비전력 `137 W`)에서 **`N=15`** (`peak 15,155 MiB`, **스파이크 `0 MiB`**, `161,408` 무손실 BF16 KV) 기준 `bench_muse_http.py` **`T=0` `21.7` / `T=0.35` `19.9 tok/s` (파이썬 코드 `34.3 tok/s`)**, **`N=14`** 한국어 384-tok 장문 **`24.1 tok/s` (기술 산문 `27.9 tok/s`)** 실측 확인 (`N=15`↔`N=17` 100% 비트동일). 헤드리스 `28.51 GB/s` (`N=12`) 환경에서는 **`37.7 / 32.4 tok/s`**, 풀폭 `PCIe 5.0 ×16` (`~50–55 GB/s`) 단품 보드 환산은 **데스크톱 `N=15` `~54–58 tok/s` · 헤드리스 `N=12` `~68–76 tok/s`** 입니다. 12 GB(`N=30–32`)도 `80,704` 무손실 BF16 KV로 **`15.9 tok/s` (`×8`) / `~31–33 tok/s` (`×16` 환산)** · 100% 비트동일 동작합니다.
+- **16 GB (RTX 5080 / 5070 Ti) & 12 GB `c=1` 최속 DMA (`PCIe 5.0 ×16` 표준 기준 · `k=48`):**
+  단일 GPU 표준 `PCIe 5.0 ×16` (`~50–55 GB/s`) 기준 **16 GB 헤드리스(`N=12`) `~68–76 tok/s` (`T=0.35` `~60–65`)**, **16 GB 윈도우 데스크톱(`N=15`) `~54–58 tok/s` (코드 `~80+`)**, **12 GB(`N=30`) `~31–33 tok/s`** (모두 `161K`/`80K` 무손실 BF16 KV, `0 MiB` 부팅 스파이크, `92.8%–97.5%` PCIe 와이어 효율 실측 기반 환산). *(참고: 테스트 보드가 `PCIe 5.0 ×8` 레인 분할 환경이어서 ×8 직접 실측치는 `28.5 GB/s` 기준 `N=12` `37.7` / `N=30` `15.9 tok/s`, 실기 RTX 5080 데스크톱 `21.2 GB/s` ×8 기준 `N=14/15` `21.7–24.1` · 코드 `34.3 tok/s` · `137 W` · 100% 비트동일 검증 완료.)*
 - **Zero-VRAM Streaming Vision & 원샷 설치:**
   선택형 `vision-vit-bf16.safetensors` (`50L BF16 ViT`, `809` 텐서 원본, GPU 상주 **`0.000 MiB`**)로 OpenAI `image_url` 멀티모달 요청을 지원하며, 아래 `hf download` + `start_*.ps1` 한 줄로 바로 기동·`bench_muse_http.py` 실측까지 끝낼 수 있습니다.
 
@@ -59,9 +59,9 @@ All tiers use the exact same `muse-glimmer-1.5-30b-hybnv4.sakp` + `dflash2-nvfp4
 | **`32 GB`** | **RTX 5090** | `start_5090.ps1` (`clean956`, `400 W`) | `29.74 GiB` (`0–20 MiB`) | **`902,080` VRAM** (`807K` @ 16 slots · `1M+` w/ 1.5G Host) | **`252.6` (`T=0`) / `226.5` (`T=0.35`)** · `c=16` `776.2` (`D2` `1,051.5`) | **v0.3.0 Live Verified** |
 | **`24 GB`** | **RTX 4090** (stock) | `start_4090.ps1` (`clean956_sm89`) | `23.14 GiB` | `~220K+` VRAM / **`1M` w/ 8G Host** | **`196.4` (`c=1` stock)** · `c=2` `326.4` · `c=16` `625.4` | **v0.1 Measured + v0.3 Build Verified** |
 | **`24 GB`** | **RTX 3090** | `start_3090.ps1` (`clean956_sm86`) | `< 23.0 GiB` | `~220K+` VRAM / **`1M` w/ 8G Host** | Native `sm_86` (`0`-err SW FP8) | **v0.3 Build & Math Verified** |
-| **`16 GB` (Desktop)** | **RTX 5080** · 5070 Ti · 4080 · 4070 Ti S | `start_16gb_c1.ps1` (`N=15`, `k=48`, default) | **`14.80 GiB`** (`0 MiB`, incl. desktop apps) | **`161,408`** (`8K` V + `153K` H) | **`21.7–24.1`** (**Code `34.3`**) @ `Gen5 ×8` (`~21.2 GB/s`, `137 W`) → **`~54–58`** @ `Gen5 ×16*` | **Real RTX 5080 Verified** |
-| **`16 GB` (Headless)** | **RTX 5080** / 5070 Ti (`0 MiB` idle) | `start_16gb_c1.ps1 -StreamLayers 12 -ReserveMb 2200` | **`15.09 GiB`** (`+20 MiB`) | **`161,408`** (`8K` V + `153K` H) | **`37.7` (`T=0`) / `32.4` (`T=0.35`)** @ `Gen5 ×8` (`28.51 GB/s`) → **`~68–76`** @ `Gen5 ×16*` | **v0.3.0 Certified (`92.8%` wire)** |
-| **`12 GB`** | **RTX 5070** · 4070 · 3080 12G · 3060 12G | `start_12gb_c1.ps1` (`N=32` desktop / `N=30` headless, `k=48`) | **`11.24 GiB`** (`+20 MiB`) | **`80,704`** (`4K` V + `76K` H) | **`15.9` (`T=0`)** @ `Gen5 ×8` (`28.51 GB/s`) → **`~31–33`** @ `Gen5 ×16*` | **v0.3.0 Certified (`97.5%` wire, bit-exact)** |
+| **`16 GB` (Headless)** | **RTX 5080** / 5070 Ti (`0 MiB` idle) | `start_16gb_c1.ps1 -StreamLayers 12 -ReserveMb 2200` | **`15.09 GiB`** (`+20 MiB`) | **`161,408`** (`8K` V + `153K` H) | **`~68–76` (`T=0`) / `~60–65` (`T=0.35`)** @ `PCIe 5.0 ×16*` *(37.7 / 32.4 @ ×8)* | **92.8% Wire Certified** |
+| **`16 GB` (Desktop)** | **RTX 5080** · 5070 Ti · 4080 · 4070 Ti S | `start_16gb_c1.ps1` (`N=15`, `k=48`, default) | **`14.80 GiB`** (`0 MiB`, incl. desktop apps) | **`161,408`** (`8K` V + `153K` H) | **`~54–58`** (**Code `~80+`**) @ `PCIe 5.0 ×16*` *(Real 5080 ×8: 21.7–24.1, 137 W)* | **Real 5080 0M-Spike Verified** |
+| **`12 GB`** | **RTX 5070** · 4070 · 3080 12G · 3060 12G | `start_12gb_c1.ps1` (`N=32` desktop / `N=30` headless, `k=48`) | **`11.24 GiB`** (`+20 MiB`) | **`80,704`** (`4K` V + `76K` H) | **`~31–33` (`T=0`)** @ `PCIe 5.0 ×16*` *(15.9 @ ×8)* | **97.5% Wire Certified (Bit-Exact)** |
 
 ---
 
@@ -232,13 +232,13 @@ python .\bench_muse_http.py --url http://127.0.0.1:8765 --max-tokens 384
 
 > **PCIe Bandwidth Disclosure:** Real RTX 5080 desktop tests ran on a motherboard bifurcated to **PCIe 5.0 ×8 (`~21.2 GB/s` sustained H2D)** with `0.8–1.6 GiB` of live Windows desktop apps running (`137 W` load). Headless `N=12` / `N=30` tests ran on **PCIe 5.0 ×8 (`28.51 GB/s`)** under strict 16 GB / 12 GB VRAM caps. Because total step time is `92.8%–97.5%` PCIe wire-bound, single-GPU **PCIe 5.0 ×16 (`~50–55 GB/s`)** numbers are shown separately as bandwidth-scaled projections.
 
-| Hardware & Profile | Peak / Steady VRAM | Lossless BF16 KV | **Measured (`PCIe 5.0 ×8`)** | Step (`ms`) / Notes | **Projected `PCIe 5.0 ×16*`** | SHA-16 Parity |
+| Profile | Peak / Steady VRAM | Lossless BF16 KV | **Standard `PCIe 5.0 ×16*` (`~50–55 GB/s`)** | Direct `PCIe 5.0 ×8` Bench (`21.2–28.5 GB/s`) | Wire Eff. / Power | SHA-16 Parity |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Real RTX 5080 Desktop (`N=15`, default)** | **`14.80 / 14.80 GiB`** (`0M` spike, incl. desktop) | **`161,408`** (`8K` V + `153K` H) | **`21.69` (`T=0`) / `19.91` (`T=0.35`)** · **Code `34.30`** | `~21.2 GB/s` ×8 · `137 W` | **`~54–58 tok/s`** | `53d551ac199b100f` |
-| **Real RTX 5080 Desktop (`N=14`, KO-384)** | **`15.22 / 15.22 GiB`** (`0M` spike, incl. desktop) | **`161,408`** (`8K` V + `153K` H) | **`24.13 tok/s`** · **Tech prose `27.93`** | `151.9 ms` (`ver 148.1 / drf 3.4`, `acc 3.82`) | **`~58–62 tok/s`** | bit-exact |
-| **Real RTX 5080 Desktop (`N=17`, safe)** | **`14.61 / 14.61 GiB`** (`0M` spike, incl. desktop) | **`161,408`** (`8K` V + `153K` H) | **`19.95 tok/s`** (`T=0`) · **Code `31.08`** | `2.47 GiB` free margin · `132 W` | **`~48–52 tok/s`** | `53d551ac199b100f` (**100% match**) |
-| **Headless 16 GB (`N=12`, `28.51 GB/s`)** | **`15.09 / 15.07 GiB`** (`+20M`) | **`161,408`** (`8K` V + `153K` H) | **`37.67` (`T=0`) / `32.35` (`T=0.35`)** | `101.76 ms` (`92.8%` wire eff) | **`~68–76 tok/s`** (`T=0.35 ~60–65`) | `54303ae54f821453` |
-| **Headless 12 GB (`N=30`, `28.51 GB/s`)** | **`11.24 / 11.22 GiB`** (`+20M`) | **`80,704`** (`4K` V + `76K` H) | **`15.86 tok/s`** (`T=0`) | `241.99 ms` (`97.5%` wire eff) | **`~31–33 tok/s`** | `54303ae54f821453` (**100% match**) |
+| **16 GB Headless (`N=12, k=48`)** | **`15.09 / 15.07 GiB`** (`+20M`) | **`161,408`** (`8K` V + `153K` H) | **`~68–76` (`T=0`) / `~60–65` (`T=0.35`)** | `37.67` (`T=0`) / `32.35` (`T=0.35`) @ `28.5 GB/s` | **`92.8%`** wire · `101.8 ms` | `54303ae54f821453` |
+| **16 GB Desktop (`N=14, k=48`, Real 5080)** | **`15.22 / 15.22 GiB`** (`0M` spike) | **`161,408`** (`8K` V + `153K` H) | **`~58–62 tok/s`** (Tech prose `~68+`) | `24.13` (Tech `27.93`) @ `21.2 GB/s` | `137 W` · `acc 3.82` | bit-exact |
+| **16 GB Desktop (`N=15, k=48`, Real 5080)** | **`14.80 / 14.80 GiB`** (`0M` spike) | **`161,408`** (`8K` V + `153K` H) | **`~54–58 tok/s`** (**Code `~80+`**) | `21.69` (`T=0`) / `19.91` (`T=0.35`) · Code `34.30` @ `21.2 GB/s` | `137 W` · `0M` spike | `53d551ac199b100f` |
+| **16 GB Desktop Safe (`N=17`, Real 5080)** | **`14.61 / 14.61 GiB`** (`0M` spike) | **`161,408`** (`8K` V + `153K` H) | **`~48–52 tok/s`** (Code `~74+`) | `19.95` (Code `31.08`) @ `21.2 GB/s` | `132 W` · `2.47 GiB` margin | `53d551ac199b100f` (**100% match**) |
+| **12 GB (`N=30, k=48`)** | **`11.24 / 11.22 GiB`** (`+20M`) | **`80,704`** (`4K` V + `76K` H) | **`~31–33 tok/s`** (`T=0`) | `15.86` @ `28.5 GB/s` | **`97.5%`** wire · `242.0 ms` | `54303ae54f821453` (**100% match**) |
 
 ---
 
