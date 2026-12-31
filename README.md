@@ -1,18 +1,24 @@
 <div align="center">
 
-# SAKPUNG (삭풍 朔風) — Muse-Glimmer 1.5 30B Mixed-NVFP4A16-FP8 (`v0.3.1`)
+# SAKPUNG (삭풍 朔風) — Muse-Glimmer 1.5 30B Mixed-NVFP4A16-FP8 (`v0.3.2`)
 
 ### **`5.20 bpw` Overall / `4.66 bpw` Blocks · `Mixed NVFP4A16-FP8` (혼합 양자화)**
 **Up-Precision Mixed (Above Pure NVFP4 `4.50 bpw` · Never `2–3 bpw`) · 100% Lossless `W4A16` Activations · 100% Lossless `BF16` KV Cache · `12 GB → 32 GB` Single-GPU**
 
 [![Mixed Precision: 5.20 bpw / 4.66 Blocks](https://img.shields.io/badge/Mixed%20Precision-5.20%20bpw%20Overall%20%7C%204.66%20bpw%20Blocks-10b981?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
 [![Quant: Mixed FP8+NVFP4+BF16](https://img.shields.io/badge/Quant-Mixed%20FP8%20%2B%20NVFP4%20%2B%20BF16%20(Up--Precision)-14b8a6?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
-[![Release: v0.3.1](https://img.shields.io/badge/Release-v0.3.1-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.1)
+[![Release: v0.3.2](https://img.shields.io/badge/Release-v0.3.2-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.2)
 [![Hugging Face](https://img.shields.io/badge/Weights-5.20%20bpw%20Mixed--NVFP4A16--FP8-fbbf24?style=flat-square)](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-38bdf8?style=flat-square)](LICENSE)
 [![Website](https://img.shields.io/badge/Web-sakpung.com-a78bfa?style=flat-square)](https://sakpung.com)
 
 </div>
+
+> **[v0.3.2 · Web search and agent setup](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)** · [Windows downloads](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.2)
+>
+> **웹 검색** · 클라이언트가 제공하는 검색 도구와 Cindy 브라우저를 활용하도록 안내하고, 같은 검색의 반복을 제한합니다. 검색 도구가 없는 채팅은 서버 시작 시 `-ExaWeb`을 선택한 뒤 `@web 공개 검색어`를 보내세요. 이 옵션은 기본 꺼짐이며 검색어가 외부 서비스인 Exa에 전달됩니다. 기존 모델을 다시 받지 않아도 됩니다.
+>
+> **Coding agents** · The bridge now preserves namespaced Responses functions and guides tool selection. For clients without tools, opt in with `-ExaWeb` and send `@web public search terms`. This sends the query to Exa. See the setup guide for limits, privacy and 27 client configurations. Existing weights and GPU executables are unchanged.
 
 > [!IMPORTANT]
 > **`5.20 bpw` Overall / `4.66 bpw` Blocks — Up-Precision Mixed (혼합 양자화) on Every Tier (`12 GB → 32 GB`)**
@@ -24,7 +30,7 @@
 
 ![SAKPUNG Muse-Glimmer Mixed-NVFP4A16-FP8 Summary](media/SAKPUNG-Muse-RTX.png)
 
-> **Release model (Core Open-Source + Staged Prebuilt Binaries):** The clean-room **`v0.1.0` core engine source** (`sakpung-muse-v0.1.0-source.zip`, Apache-2.0) is openly available alongside **`v0.3.1` Windows x64 prebuilt archives** (`sm120a` / `sm89` / `sm86`, `0` compile errors / `0 bytes` register spill) bundling the zero-spike `-1.87 GiB` compact engine, `c=1` Max-Speed DMA engine, `v12` drafter lattice/shortlist tables, OpenAI/ATEM HTTP bridge, and one-click PowerShell launchers. Model weights are hosted separately on Hugging Face: **[`sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8`](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)**.
+> **Release model (Core Open-Source + Staged Prebuilt Binaries):** The clean-room **`v0.1.0` core engine source** (`sakpung-muse-v0.1.0-source.zip`, Apache-2.0) is openly available alongside **`v0.3.2` Windows x64 prebuilt archives** (`sm120a` / `sm89` / `sm86`, `0` compile errors / `0 bytes` register spill) bundling the zero-spike `-1.87 GiB` compact engine, `c=1` Max-Speed DMA engine, `v12` drafter lattice/shortlist tables, OpenAI/ATEM HTTP bridge, and one-click PowerShell launchers. Model weights are hosted separately on Hugging Face: **[`sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8`](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)**.
 
 ---
 
@@ -51,9 +57,9 @@ Every NVIDIA architecture receives a dedicated zero-spill Windows x64 binary (`s
 
 | Generation & Archive | Target GPUs | Architecture-Specific Runtime Path | Verification Status |
 | :--- | :--- | :--- | :--- |
-| **RTX 50 Series (`sm_120a`)**<br>`sakpung-muse-v0.3.1-win64-sm120a.zip` | **RTX 5090 (`32 GB`)**, **RTX 5080 (`16 GB`)**, 5070 Ti (`16 GB`), 5070 (`12 GB`) | Native Blackwell **FP4 Tensor Core** verify & `FAST_RMS` fused split-reduction (`LIVE956_FAST_RMS=1`), CUDA Graph + Split-K long-ctx verify, `c=1` Max-Speed DMA (`SAKPUNG_C1_MAXSPEED=1`) | **RTX 5090 (`400 W`) & Real RTX 5080 Desktop (`137 W`) Live Verified** · `0` errors / `0 bytes` spill |
-| **RTX 40 Series (`sm_89`)**<br>`sakpung-muse-v0.3.1-win64-sm89.zip` | **RTX 4090 (`24 GB` stock)**, 4080 (`16 GB`), 4070 Ti Super (`16 GB`), 4060 Ti (`16 GB`), 4070 Ti / 4070 (`12 GB`) | Native **Ada FP8 E4M3** hardware path + bit-exact register-level NVFP4→BF16 dequant (`0-bit` drift vs `sm_120a`), `-1.87 GiB` drafter compact + `c=1` Max-Speed DMA | **RTX 4090 stock (`v0.1`) Measured (`196.4 c=1 / 625.4 c=16`)** · `v0.3.1` `0` errors / `0 bytes` spill |
-| **RTX 30 Series (`sm_86`)**<br>`sakpung-muse-v0.3.1-win64-sm86.zip` | **RTX 3090 (`24 GB`)**, 3080 Ti (`12 GB`), 3080 (`12 GB`), 3060 (`12 GB`) | **Ampere BF16/FP16 Tensor Core** decode + exhaustive bit-exact software FP8 E4M3 (`e4m3->f16`: `0/256`, `f32->e4m3`: `0/65,536`, `e2m1->f16`: `0/256` errors) + `c=1` Max-Speed DMA | **Math Parity & Native Build Verified (`0` errors / `0 bytes` spill)** · direct card benchmark pending |
+| **RTX 50 Series (`sm_120a`)**<br>`sakpung-muse-v0.3.2-win64-sm120a.zip` | **RTX 5090 (`32 GB`)**, **RTX 5080 (`16 GB`)**, 5070 Ti (`16 GB`), 5070 (`12 GB`) | Native Blackwell **FP4 Tensor Core** verify & `FAST_RMS` fused split-reduction (`LIVE956_FAST_RMS=1`), CUDA Graph + Split-K long-ctx verify, `c=1` Max-Speed DMA (`SAKPUNG_C1_MAXSPEED=1`) | **RTX 5090 (`400 W`) & Real RTX 5080 Desktop (`137 W`) Live Verified** · `0` errors / `0 bytes` spill |
+| **RTX 40 Series (`sm_89`)**<br>`sakpung-muse-v0.3.2-win64-sm89.zip` | **RTX 4090 (`24 GB` stock)**, 4080 (`16 GB`), 4070 Ti Super (`16 GB`), 4060 Ti (`16 GB`), 4070 Ti / 4070 (`12 GB`) | Native **Ada FP8 E4M3** hardware path + bit-exact register-level NVFP4→BF16 dequant (`0-bit` drift vs `sm_120a`), `-1.87 GiB` drafter compact + `c=1` Max-Speed DMA | **RTX 4090 stock (`v0.1`) Measured (`196.4 c=1 / 625.4 c=16`)** · `v0.3.2` `0` errors / `0 bytes` spill |
+| **RTX 30 Series (`sm_86`)**<br>`sakpung-muse-v0.3.2-win64-sm86.zip` | **RTX 3090 (`24 GB`)**, 3080 Ti (`12 GB`), 3080 (`12 GB`), 3060 (`12 GB`) | **Ampere BF16/FP16 Tensor Core** decode + exhaustive bit-exact software FP8 E4M3 (`e4m3->f16`: `0/256`, `f32->e4m3`: `0/65,536`, `e2m1->f16`: `0/256` errors) + `c=1` Max-Speed DMA | **Math Parity & Native Build Verified (`0` errors / `0 bytes` spill)** · direct card benchmark pending |
 
 ---
 
@@ -157,12 +163,12 @@ Pass `-NoVision` to any launcher to skip Vision loading even if the file is pres
 - **Python:** `3.10+` with **`transformers>=5.0.0`** and **`jinja2>=3.1.0`** (`pip install -r requirements.txt`)
 - **Disk Space:** `~21 GB` text-only (`~25 GB` with Zero-VRAM Vision)
 
-### 1. Download the Matching `v0.3.1` Release Archive
+### 1. Download the Matching `v0.3.2` Release Archive
 
-Download from [Releases `v0.3.1`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.1) and extract:
-- **RTX 5090 / 5080 / 5070 Ti / 5070 (`sm_120a`):** `sakpung-muse-v0.3.1-win64-sm120a.zip`
-- **RTX 4090 / 4080 / 4070 Ti / 4060 Ti / 4070 (`sm_89`):** `sakpung-muse-v0.3.1-win64-sm89.zip`
-- **RTX 3090 / 3080 Ti / 3080 12G / 3060 12G (`sm_86`):** `sakpung-muse-v0.3.1-win64-sm86.zip`
+Download from [Releases `v0.3.2`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.2) and extract:
+- **RTX 5090 / 5080 / 5070 Ti / 5070 (`sm_120a`):** `sakpung-muse-v0.3.2-win64-sm120a.zip`
+- **RTX 4090 / 4080 / 4070 Ti / 4060 Ti / 4070 (`sm_89`):** `sakpung-muse-v0.3.2-win64-sm89.zip`
+- **RTX 3090 / 3080 Ti / 3080 12G / 3060 12G (`sm_86`):** `sakpung-muse-v0.3.2-win64-sm86.zip`
 
 ### 2. Install Python Dependencies & Download Exact Required Weights
 
