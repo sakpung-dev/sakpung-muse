@@ -2,7 +2,7 @@
 
 ## 기존 설치를 그대로 패치하기
 
-**v0.3.1, v0.3.2, 먼저 받은 v0.3.3** 모두 같은 패치를 씁니다. 새 v0.3.3은 `/health`의 `bridge_build` 값이 `20270101.2`입니다. 폴더 이름은 바뀌지 않습니다. 모델 파일을 새로 받거나 GPU 종류를 직접 선택할 필요가 없습니다.
+**v0.3.1, v0.3.2, 먼저 받은 v0.3.3** 모두 같은 패치를 씁니다. 실행 파일 두 개와 브리지, 점검 스크립트를 함께 갱신하므로 이전에 저장한 업데이트 도구도 새로 받으세요. 새 v0.3.3은 `/health`의 `bridge_build` 값이 `20270101.4`입니다. 폴더 이름은 바뀌지 않습니다. 모델 파일을 새로 받거나 GPU 종류를 직접 선택할 필요가 없습니다.
 
 1. **실제로 Muse를 실행하는 Windows PC**에서 현재 시작 명령과 모델 경로, 포트, 실행 옵션을 기록하세요. 사용 중인 요청이 끝나면 기존 서버를 정상 종료하세요. 이 서버로 대화하는 중이라면 독립적인 PowerShell 창에서 작업하세요.
 2. [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1)을 `sakpung_muse_http_server.py`와 `sakpung_muse_server.exe`가 있는 폴더에 저장하세요. [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/SHA256SUMS.txt)와 비교하고 스크립트 내용을 확인하세요.
@@ -15,12 +15,15 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
 4. `Patched` 또는 `Already current`를 확인한 뒤 **원래 시작 명령으로 재시작**하세요. 기본 주소를 사용한다면 새 PowerShell에서 다음 명령으로 검증하세요. 포트를 변경했다면 두 곳에 적용하세요.
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8765/health |
-    Select-Object status, bridge_version, bridge_build, tool_loop_guard
+$h = Invoke-RestMethod http://127.0.0.1:8765/health
+$h | Select-Object status, bridge_version, bridge_build, tool_loop_guard
+$h.worker | Select-Object native_build, health_fresh, active_slots, waiting_queue, prefilling_slots | Format-List
 python smoke_muse.py --port 8765
 ```
 
-정상 결과는 `ok`, `0.3.3`, `20270101.2`, `True`와 `SMOKE 6 / 6`입니다. 실행 중이던 앱이 구버전 대화를 자동으로 다시 시작하지는 않습니다. 멈췄던 작업은 새 요청으로 이어가세요.
+상태 조회는 추론 단계가 끝날 때 수집한 새 통계를 사용합니다. `worker.native_build`와 `bridge_build`는 모두 `20270101.4`이어야 합니다. `worker.health_fresh=true`일 때 활성·대기 요청 수를 확인하세요. `probe_pending` 또는 `degraded`는 유휴 상태를 확인할 수 없다는 뜻입니다. 이때 서버를 중단하지 말고 잠시 뒤 다시 조회하세요.
+
+기본 설정으로 서버가 유휴 상태이면 첫 줄에서 `ok`, `0.3.3`, `20270101.4`, `True`를 확인할 수 있습니다. 두 번째 조회에서는 `20270101.4`, `True`와 세 개의 0을 확인하세요. 마지막 점검은 `SMOKE 6 / 6`으로 끝납니다. 실행 중이던 앱이 구버전 대화를 자동으로 다시 시작하지는 않습니다. 멈췄던 작업은 새 요청으로 이어가세요.
 
 ### 오프라인 패치와 복구
 
@@ -53,7 +56,7 @@ python smoke_muse.py --verify-weights "C:\Muse\models"
 
 ### Windows patch overview
 
-Download the [updater](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1) into the existing runtime folder. Verify it against the release checksums and review it. Stop the idle server and run the first PowerShell command above. Restart using the same environment and options. Verify the live build and run the six local checks. You can also extract the offline update ZIP and run the included script with `-InstallDir`. Use `-PlanOnly` to preview or `-Rollback` to restore the prior version with the server stopped. Custom launchers are retained. No GPU executable, weight, drafter, user settings or system execution policy is replaced. The optional `--verify-weights` command checks on-disk files only. Check the actual server's model path separately.
+Download the [updater](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1) into the existing runtime folder. Verify it against the release checksums and review it. Stop the idle server and run the first PowerShell command above. Restart using the same environment and options. Verify the live build and run the six local checks. You can also extract the offline update ZIP and run the included script with `-InstallDir`. Use `-PlanOnly` to preview or `-Rollback` to restore the prior version with the server stopped. Custom launchers are retained. The patch replaces both GPU executables and updates the bridge. It preserves your weights, drafter, settings and execution policy. The optional `--verify-weights` command checks on-disk files only. Check the actual server's model path separately.
 
 ## 새 폴더에 전체 런타임을 준비하는 방법
 
@@ -74,7 +77,7 @@ $health = Invoke-RestMethod 'http://127.0.0.1:8765/health'
 $health | Select-Object status, model, bridge_version, bridge_build, tool_loop_guard, search_guidance, exa_web
 ```
 
-기본값은 `ok`, `sakpung-muse-glimmer-1.5-30b`, `0.3.3`, `20270101.2`, `True`, `True`, `False`입니다. 기존 가중치가 있으면 다시 다운로드하지 마세요.
+기본값은 `ok`, `sakpung-muse-glimmer-1.5-30b`, `0.3.3`, `20270101.4`, `True`, `True`, `False`입니다. 기존 가중치가 있으면 다시 다운로드하지 마세요.
 
 ### 설치 직후 한 번에 확인하기
 
@@ -127,7 +130,7 @@ The optional `smoke_muse.py` check targets the default local, unauthenticated se
 - For a client without working tools, start the local server with **-ExaWeb** and send a single, plain user line starting with **@web** followed by a space and 1–300 printable characters. This optional mode sends that query to Exa over HTTPS. It uses a fixed endpoint and a single request. It disables function calls for the resulting answer. Only use it with public input and trusted clients. Server access implies access to this option. Some apps reserve @ commands, add context or split messages. Use the API example below in that case.
 - A fresh launch without `-ExaWeb` disables built-in external requests. The setting does not control external tools in your client. The browser example in Cindy guidance uses Naver for public searches when no provider is specified. Respect search preferences and confirm sensitive operations in the host.
 - The standard bridge adds guidance based on advertised tools. It recognizes common ability questions, filters duplicate lookups and stops after a recognized single-lookup request or two recognized failed lookups in the history since the last user message. A recognized cancellation stops retries immediately. This requires tool history and automatic tool choice. It cannot detect loops hidden by the host or guarantee model behavior. Set `$env:SAKPUNG_SEARCH_GUIDANCE = '0'` before launch to disable this guidance and retry guard. The explicit Exa option is independent.
-- If you are upgrading, use a fresh ZIP and point `-ModelDir` at the same directory. Do not run both engines concurrently on the same GPU. The target, drafters, GPU executables and quantization are unchanged.
+- If you are upgrading, use a fresh ZIP and point `-ModelDir` at the same directory. Do not run both engines concurrently on the same GPU. Upgrade both GPU executables together with the bridge. Retain the same target, drafters and quantization.
 
 ### Explicit public search from PowerShell
 
@@ -185,3 +188,13 @@ Run `python test_search.py` and `python test_tool_loop.py` beside the bridge for
 - Live inference used one request at a time on an RTX 5090. Tool selection tests use representative schemas, including the Cindy Pi catalog. A schema test does not execute its corresponding app.
 - CLI checks used isolated profiles and a local read-only MCP fixture with a known answer. These verify function dispatch and the returned answer separately from real Internet connectivity.
 - An actual Exa lookup was checked for source URLs. External availability, returned page contents and answer accuracy may change. For Anthropic token counts, fetched excerpts are excluded to avoid network calls during estimation.
+
+### 출력이 비어 있을 때
+
+응답의 `finish_reason`이 `length`라면 요청에서 허용한 출력 토큰을 모두 쓴 것입니다. 추론을 사용하는 요청은 이 한도에 추론 토큰도 포함합니다. 최종 답변을 받으려면 해당 요청의 출력 한도를 늘려 다시 시도하세요. JSON을 사용하는 앱은 최종 답변이 비어 있지 않은지, 실제로 파싱되는지, 앱의 스키마와 일치하는지 각각 확인해야 합니다.
+
+### Checking a running server
+
+After restart, verify both `bridge_build` and `worker.native_build` equal `20270101.4`. Check `worker.health_fresh` before reading the slot counters. A pending snapshot is reported as `degraded`. Wait and retry. A stalled scheduler returns HTTP 503. A missing sample cannot establish that the GPU is idle. Monitor `scheduler_steps`, `max_step_ms` and `steps_ge_1s` when diagnosing slow requests. The allocator now reuses idle GPU pages before allocating new pages in system RAM. It checks the identity of a recycled parent page before reusing cached suffixes. `kv_host_used_pages` reports current use, while `kv_host_allocations` and `kv_vram_reclaims` accumulate since startup.
+
+Output budgets include reasoning tokens. If a completion ends with `length` and has no visible answer, allow more output tokens for that request. Validate the final text and any required JSON schema separately.

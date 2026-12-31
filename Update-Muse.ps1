@@ -5,8 +5,8 @@ Update an existing Windows SAKPUNG Muse installation to v0.3.3.
 .DESCRIPTION
 Stop the server, keep its launch options, then run this file in the runtime
 folder, or specify -InstallDir. No elevation, GPU allocation, process changes,
-model downloads or settings changes. The optional download contains only the
-patch. Its files are checked against SHA-256 digests pinned in this script.
+model downloads or settings changes. Online updates use the matching Windows
+runtime archive. Its files are checked against SHA-256 digests pinned in this script.
 For offline operation extract the update ZIP and run its copy of this script.
 .EXAMPLE
 .\Update-Muse.ps1 -PlanOnly
@@ -23,8 +23,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $release = 'v0.3.3'
-$build = '20270101.2'
-$sourceUrl = 'https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/sakpung-muse-v0.3.3-update.zip'
+$build = '20270101.4'
+$sourceBase = 'https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3'
 $bridge = 'sakpung_muse_http_server.py'
 $exe = 'sakpung_muse_server.exe'
 # Keys are the official worker hashes. Each profile permits only exact file names
@@ -32,39 +32,49 @@ $exe = 'sakpung_muse_server.exe'
 $builds = @{
     '1717d77a4d72cdd8ff7afc20f0a7809d54675b0b1bab7ce344d79970bfabac77' = @{
         Arch='sm120a'; Dma='f239a8dcc4258bedbd8dd80f01f63196a0b3891edee44dce54984025f897260f'; Files=@{
-            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
-            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96')}
-            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1')}
+            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='03e3d7aeb463298fe049c54acab64be19e849dbfd897a0ae410a4e522854fbcc'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
+            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='4e3cec8e0a5cb46e236eca35d7a7f60bacac1028e39a9bb1099b3fc2707ba985'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96','f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4')}
+            'sakpung_muse_server.exe' = @{Entry='sm120a/sakpung_muse_server.exe'; Hash='83ed84b95e958e3309514cce776b7143657d87fb93355ce2e8dae83c0fd6ba7f'; From=@('1717d77a4d72cdd8ff7afc20f0a7809d54675b0b1bab7ce344d79970bfabac77')}
+            'sakpung_muse_server_dma.exe' = @{Entry='sm120a/sakpung_muse_server_dma.exe'; Hash='25a621d36962486837e6098fbde8a6933ab7d3c36afb135851d43607b6395ae9'; From=@('f239a8dcc4258bedbd8dd80f01f63196a0b3891edee44dce54984025f897260f')}
+            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='3376ba93413347aabe335403aed5124fcf5c813e6e8a02cd3f83747b2a2a7c36'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1','f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56')}
             'start_12gb_c1.ps1' = @{Entry='sm120a/start_12gb_c1.ps1'; Hash='c6bd0dcaecb71b93284ef9da9eea3e0c74611dbd880ed54daaa9e6e35fc3c2f3'; From=@('0c83e0d3b69ade9812195a5d60a7749345e5840f0e78132ff7efc1d1188f7382','395195e62b61cf1965adbcabefffef2abd4aa4f7a75c2622bfcdc107e621ccd0','c6bd0dcaecb71b93284ef9da9eea3e0c74611dbd880ed54daaa9e6e35fc3c2f3')}
             'start_16gb_c1.ps1' = @{Entry='sm120a/start_16gb_c1.ps1'; Hash='69b19171d004911457a24a8cb0bb494ef861e15bdff64e34d5aa252b00f6df09'; From=@('144f65e9f713f523a9a1520f97d95f6b7e4ff739f76b8357702269f69ab88051','69b19171d004911457a24a8cb0bb494ef861e15bdff64e34d5aa252b00f6df09','fae73f5830c1671bc0886b3aa4ad4071517c8f0873c5694397ea20e05e89fc70')}
             'start_5090.ps1' = @{Entry='sm120a/start_5090.ps1'; Hash='a78df60793110b072bb1aef106638e10990ca0147ec15f686b0acbae785ca33b'; From=@('5c3e490764d331d90484166cef51196b2e21e4114f8e142f5e7ad44bcf559295','a78df60793110b072bb1aef106638e10990ca0147ec15f686b0acbae785ca33b','d364907cdd922520d90799977596df79d1cfe398843e9711cda70c58e62e1f88')}
             'test_search.py' = @{Entry='shared/test_search.py'; Hash='24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742'; From=@('-','24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742')}
-            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5')}
+            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5','53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad')}
         }
     }
     '069ccce78819a125acfc10ecaf3fc3582ef05c8784bd26e124c4d9506d679ac6' = @{
         Arch='sm89'; Dma='05c182d826784875a57f18ac75aeadb324498fac5efedf5fb0ab3957b59680a2'; Files=@{
-            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
-            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96')}
-            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1')}
+            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='03e3d7aeb463298fe049c54acab64be19e849dbfd897a0ae410a4e522854fbcc'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
+            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='4e3cec8e0a5cb46e236eca35d7a7f60bacac1028e39a9bb1099b3fc2707ba985'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96','f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4')}
+            'sakpung_muse_server.exe' = @{Entry='sm89/sakpung_muse_server.exe'; Hash='a1ba15d28ddf8c63dbc5c5eaac45b565ea0ba6e0b7410d2e18ccc33514fd9d11'; From=@('069ccce78819a125acfc10ecaf3fc3582ef05c8784bd26e124c4d9506d679ac6')}
+            'sakpung_muse_server_dma.exe' = @{Entry='sm89/sakpung_muse_server_dma.exe'; Hash='636b97fcaf5ad25a395822bac1119424d7523476244a7c960d4fa8b0383f108b'; From=@('05c182d826784875a57f18ac75aeadb324498fac5efedf5fb0ab3957b59680a2')}
+            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='3376ba93413347aabe335403aed5124fcf5c813e6e8a02cd3f83747b2a2a7c36'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1','f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56')}
             'start_12gb_c1.ps1' = @{Entry='sm89/start_12gb_c1.ps1'; Hash='02220f166570e89f594dcc4b5e9933927eadcf5df0e6c746d421deefc4aa564e'; From=@('02220f166570e89f594dcc4b5e9933927eadcf5df0e6c746d421deefc4aa564e','1f4c635300a45f976d2353770e705bec64a4e6c1c1444e96215e44184a42ad8c','61ce787dbf799bad726cb6b989f234ad1106575be8c9ac6d7402622e75f59ffe')}
             'start_16gb_c1.ps1' = @{Entry='sm89/start_16gb_c1.ps1'; Hash='bb9a2413ef802194f37f5ad6c23d591ab407242ce09d0db493ea0da217c4e256'; From=@('07043774acef36f080058327847df66fb371ec605bf3e194011fe4e2378278ab','075690a533dbb1ea37f184069edd1e4ee1db82a3c96d5540584803742d3af162','bb9a2413ef802194f37f5ad6c23d591ab407242ce09d0db493ea0da217c4e256')}
             'start_4090.ps1' = @{Entry='sm89/start_4090.ps1'; Hash='f1ead0e876bfca23fc44eff894a43431207c7e8321ea73cb8e17ab86cc614ae5'; From=@('b9c5638bacc80c831953179aae550527433127f4bf416fcb374b4f48dd5fbccb','cec37752ea3fa3dad7f1665a7b5d31216456001566717a964e08ea7079ba39cc','f1ead0e876bfca23fc44eff894a43431207c7e8321ea73cb8e17ab86cc614ae5')}
             'test_search.py' = @{Entry='shared/test_search.py'; Hash='24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742'; From=@('-','24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742')}
-            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5')}
+            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5','53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad')}
         }
     }
     'f5f8344605794f7667869c2980e5bcaddac7ddbb6abfacbe1679f5bcba5ba882' = @{
         Arch='sm86'; Dma='c9cb782d5c849898675bb73f8e80926c7515911b1b2eecd8c1aeb4e7a0da3f80'; Files=@{
-            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
-            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96')}
-            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1')}
+            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='03e3d7aeb463298fe049c54acab64be19e849dbfd897a0ae410a4e522854fbcc'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
+            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='4e3cec8e0a5cb46e236eca35d7a7f60bacac1028e39a9bb1099b3fc2707ba985'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96','f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4')}
+            'sakpung_muse_server.exe' = @{Entry='sm86/sakpung_muse_server.exe'; Hash='4157bd92f55d2e20ddbc2b41b4acb6ae39ea467f89bd11184f82a05344f4e9d2'; From=@('f5f8344605794f7667869c2980e5bcaddac7ddbb6abfacbe1679f5bcba5ba882')}
+            'sakpung_muse_server_dma.exe' = @{Entry='sm86/sakpung_muse_server_dma.exe'; Hash='feadd99e9801f637b04242d2cab024979b60cda7a7aca074a8c039f37a9bd67e'; From=@('c9cb782d5c849898675bb73f8e80926c7515911b1b2eecd8c1aeb4e7a0da3f80')}
+            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='3376ba93413347aabe335403aed5124fcf5c813e6e8a02cd3f83747b2a2a7c36'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1','f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56')}
             'start_12gb_c1.ps1' = @{Entry='sm86/start_12gb_c1.ps1'; Hash='3c3c8f1c54b1fcafa609d97547b9e75d092bad4d12b9ead41c9a2f812b999c23'; From=@('3c3c8f1c54b1fcafa609d97547b9e75d092bad4d12b9ead41c9a2f812b999c23','4c7418dae1aee3be78f5ef54547336457fd673a6e05e3651f253aa2e6dc5d5a2','e1b4fdad60c99c32e8ac9f48d480ca556865d5ee1cb466a91ba630fda754a461')}
             'start_3090.ps1' = @{Entry='sm86/start_3090.ps1'; Hash='54fdc1cfaf7aea7bc88879ab73452e5a1fbb6706a19d274b56fa1cd31bad81a6'; From=@('54fdc1cfaf7aea7bc88879ab73452e5a1fbb6706a19d274b56fa1cd31bad81a6','852794de91e4a965cd6ab28770fb5ab9c66d78b452114a4914bc4d4d51c15d91','9fe3d5451f4858423b79f61315edade987ca01b9082c48194136d72435e1db30')}
             'test_search.py' = @{Entry='shared/test_search.py'; Hash='24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742'; From=@('-','24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742')}
-            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5')}
+            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5','53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad')}
         }
     }
+}
+foreach ($key in @($builds.Keys)) {
+    $record = $builds[$key]
+    $builds[$record.Files[$exe].Hash] = $record
 }
 
 function Assert-MuseRegularPath([string]$FilePath) {
@@ -101,7 +111,8 @@ function Get-MusePatchFiles($Changes) {
         if (-not (Test-Path -LiteralPath $payload -PathType Container)) {
             Add-Type -AssemblyName System.IO.Compression
             $ProgressPreference = 'SilentlyContinue'
-            $response = Invoke-WebRequest -UseBasicParsing -Uri $sourceUrl -TimeoutSec 75
+            $bundle = "sakpung-muse-$release-win64-$($info.Arch)"
+            $response = Invoke-WebRequest -UseBasicParsing -Uri "$sourceBase/$bundle.zip?build=$build" -TimeoutSec 180
             $archive = [IO.Compression.ZipArchive]::new($response.RawContentStream, [IO.Compression.ZipArchiveMode]::Read)
         }
         foreach ($change in $Changes) {
@@ -112,8 +123,9 @@ function Get-MusePatchFiles($Changes) {
                 Assert-MuseRegularPath $file
                 $bytes = [IO.File]::ReadAllBytes($file)
             } else {
-                $member = $archive.GetEntry("MuseUpdate/payload/$rel")
-                if (-not $member -or $member.Length -gt 1048576) { throw "Invalid patch member $name" }
+                $member = $archive.GetEntry("$bundle/$name")
+                $cap = if ($name -like '*.exe') { 32MB } else { 1MB }
+                if (-not $member -or $member.Length -gt $cap) { throw "Invalid patch member $name" }
                 $inputStream = $member.Open()
                 $destStream = [IO.MemoryStream]::new()
                 try {
@@ -141,7 +153,7 @@ function Restore-MuseSnapshot([string]$Folder, [switch]$Preview) {
     $record = Join-Path $Folder 'changes.json'
     Assert-MuseRegularPath $record
     $data = [IO.File]::ReadAllText($record) | ConvertFrom-Json
-    if ($data.Worker -ne $workerHash -or $data.InstallDir -ne $root -or $data.Build -ne $build) {
+    if (!$builds.ContainsKey([string]$data.Worker) -or $builds[$data.Worker].Arch -ne $info.Arch -or $data.InstallDir -ne $root -or $data.Build -ne $build) {
         throw 'Backup belongs to a different runtime or patch.'
     }
     $restore = @()
@@ -202,7 +214,12 @@ if (-not $builds.ContainsKey($workerHash)) {
 }
 $info = $builds[$workerHash]
 $profileFiles = $info.Files
-if ((Get-MuseDigest (Join-Path $root 'sakpung_muse_server_dma.exe')) -ne $info.Dma) {
+$dmaName = 'sakpung_muse_server_dma.exe'
+$dmaHash = Get-MuseDigest (Join-Path $root $dmaName)
+$expectedDma = if ($workerHash -eq $profileFiles[$exe].Hash) { $profileFiles[$dmaName].Hash } else { $info.Dma }
+# A power cut between executable replacements can leave a mixed pair.
+# Recovery accepts only a known pair from the same architecture and a valid snapshot.
+if ($dmaHash -ne $expectedDma -and !($Rollback -and $dmaHash -in @($info.Dma,$profileFiles[$dmaName].Hash))) {
     throw 'Mixed or incomplete GPU runtime. Use the full archive in a new folder.'
 }
 $backups = Join-Path $root '.muse-backups'
@@ -284,7 +301,7 @@ try {
     $report.Status='Patched'
     $report.Backup=$folder
     [pscustomobject]$report
-    Write-Host 'Restart with your previous command and settings. Check /health for bridge_build 20270101.2.'
+    Write-Host 'Restart with your previous command and settings. Check /health for bridge_build 20270101.4.'
     Write-Host 'With the default local server, run python smoke_muse.py --port 8765. Use -Rollback with the server stopped to undo.'
 } finally {
     if ($null -ne $lock) { $lock.Dispose() }

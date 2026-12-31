@@ -16,7 +16,7 @@
 
 > **v0.3.3 · 기존 설치 패치** · [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1) · [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/sakpung-muse-v0.3.3-update.zip) · [패치와 복구 안내](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
 >
-> v0.3.1·v0.3.2·초기 v0.3.3 사용자는 가중치를 그대로 쓸 수 있습니다. 서버를 종료하고 기존 런타임 폴더에서 패치한 뒤 같은 명령으로 다시 시작하세요. `/health`에서 `bridge_build=20270101.2`와 `tool_loop_guard=true`를 확인하세요.
+> v0.3.1·v0.3.2·이전 v0.3.3 사용자는 가중치를 그대로 쓸 수 있습니다. 진행 중인 요청이 끝나면 서버를 종료하고 최신 `Update-Muse.ps1`로 실행 파일과 브리지를 함께 패치한 뒤 같은 명령으로 다시 시작하세요. `/health`에서 `bridge_build=20270101.4`, `worker.native_build=20270101.4`, `worker.health_fresh=true`와 기본값 `tool_loop_guard=true`를 확인하세요.
 >
 > **First install** · [Choose your GPU ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.3) or use the [Windows helper](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseRuntime.ps1). [Coding agent instructions](https://github.com/sakpung-dev/sakpung-muse/blob/main/AGENTS.md)
 >
@@ -26,7 +26,7 @@
 >
 > **웹 검색** · 클라이언트가 제공하는 검색 도구와 Cindy 브라우저를 활용하도록 안내하고, 같은 검색의 반복을 제한합니다. 검색 도구가 없는 채팅은 서버 시작 시 `-ExaWeb`을 선택한 뒤 `@web 공개 검색어`를 보내세요. 이 옵션은 기본 꺼짐이며 검색어가 외부 서비스인 Exa에 전달됩니다. 기존 모델을 다시 받지 않아도 됩니다.
 >
-> **Coding agents** · The bridge now preserves namespaced Responses functions and guides tool selection. For clients without tools, opt in with `-ExaWeb` and send `@web public search terms`. This sends the query to Exa. See the setup guide for limits, privacy and 27 client configurations. Existing weights and GPU executables are unchanged.
+> **Coding agents** · The bridge now preserves namespaced Responses functions and guides tool selection. For clients without tools, opt in with `-ExaWeb` and send `@web public search terms`. This sends the query to Exa. See the setup guide for limits, privacy and 27 client configurations. Native workers now reuse idle VRAM pages before spilling KV to host RAM and report fresh scheduler statistics between steps. The model and drafter weights stay the same.
 
 > [!IMPORTANT]
 > **`5.20 bpw` Overall / `4.66 bpw` Blocks — Up-Precision Mixed (혼합 양자화) on Every Tier (`12 GB → 32 GB`)**
@@ -179,7 +179,7 @@ For the official Windows v0.3.1, v0.3.2 and earlier v0.3.3 bundles, download the
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
 ```
 
-The updater recognizes the installed GPU build, retrieves the small update bundle, verifies the replacement files and backs up changed files. Restart with the original options. Check `/health` for `bridge_build=20270101.2` and run `python smoke_muse.py --port 8765` on the default local server. To verify the published F70 and drafter files independently, use `python smoke_muse.py --verify-weights .\models` with your actual model directory. See the [offline patch, rollback and verification instructions](WEB_SEARCH.md).
+The updater recognizes the installed GPU build, downloads the matching Windows runtime when needed, verifies the replacement files and backs up changed files. Restart with the original options. Check `/health` for matching `bridge_build` and `worker.native_build` values of `20270101.4` and run `python smoke_muse.py --port 8765` on the default local server. To verify the published F70 and drafter files independently, use `python smoke_muse.py --verify-weights .\models` with your actual model directory. See the [offline patch, rollback and verification instructions](WEB_SEARCH.md).
 
 ### Prepare a verified runtime from the repository
 
