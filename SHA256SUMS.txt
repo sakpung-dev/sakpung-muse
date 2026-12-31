@@ -1,4 +1,4 @@
-e596f18625faf4937b131f42ecbde533cfe36076c78af7d1a54628cb3ca17080  sakpung-muse-v0.1.0-source.zip
-23838556d5b7b646a92008b97b2a1d62d9e77dbf17ba78c8cff9651cdecc7794  sakpung-muse-v0.3.0-win64-sm120a.zip
-a56f0fbf40212da638070d6b4abb524eaa33887a09e115ee2a2dbf856b168472  sakpung-muse-v0.3.0-win64-sm86.zip
-f878f8bb1351dcfa0c4e217e30406c8953af58c74ca0a6ff3a84ca3d27502403  sakpung-muse-v0.3.0-win64-sm89.zip
+ab4bb5a38e0f9a32b8b03532d718da3a8dd2c7a61bae1897b9856f062bdfec45  sakpung-muse-v0.1.0-source.zip
+ab43d23c19d82daa739a554990928e5e6045a234d3f1f1598b551ff56ed5d889  sakpung-muse-v0.3.0-win64-sm120a.zip
+ef98d82e852abaea10b9cc926556b8154ad6d8bd4c503a0585c49b6ead8f0415  sakpung-muse-v0.3.0-win64-sm86.zip
+4073ed1123e2554d77dce7ad83fa32227ecef2ef55f2b6cc10bcbeefc35e1a1a  sakpung-muse-v0.3.0-win64-sm89.zip
