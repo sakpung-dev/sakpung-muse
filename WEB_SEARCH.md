@@ -1,12 +1,18 @@
-# SAKPUNG Muse v0.3.3 · 업데이트와 도구 연결
+# SAKPUNG Muse v0.3.4 · 업데이트와 도구 연결
 
 ## 기존 설치를 그대로 패치하기
 
-**v0.3.1, v0.3.2, 먼저 받은 v0.3.3** 모두 같은 패치를 씁니다. 실행 파일 두 개와 브리지, 점검 스크립트를 함께 갱신하므로 이전에 저장한 업데이트 도구도 새로 받으세요. 새 v0.3.3은 `/health`의 `bridge_build` 값이 `20270101.4`입니다. 폴더 이름은 바뀌지 않습니다. 모델 파일을 새로 받거나 GPU 종류를 직접 선택할 필요가 없습니다.
+**v0.3.1, v0.3.2, v0.3.3** 모두 같은 패치를 씁니다. 실행 파일 두 개와 브리지, 점검 스크립트를 함께 갱신하므로 이전에 저장한 업데이트 도구도 새로 받으세요. v0.3.4로 업데이트하면 `/health`의 `bridge_build` 값이 `20270101.5`로 바뀝니다. 폴더 이름은 바뀌지 않습니다. 모델 파일을 새로 받거나 GPU 종류를 직접 선택할 필요가 없습니다.
 
 1. **실제로 Muse를 실행하는 Windows PC**에서 현재 시작 명령과 모델 경로, 포트, 실행 옵션을 기록하세요. 사용 중인 요청이 끝나면 기존 서버를 정상 종료하세요. 이 서버로 대화하는 중이라면 독립적인 PowerShell 창에서 작업하세요.
-2. [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1)을 `sakpung_muse_http_server.py`와 `sakpung_muse_server.exe`가 있는 폴더에 저장하세요. [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/SHA256SUMS.txt)와 비교하고 스크립트 내용을 확인하세요.
-3. **그 폴더에서** PowerShell로 다음 명령을 실행하세요.
+2. [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/Update-Muse.ps1)을 `sakpung_muse_http_server.py`와 `sakpung_muse_server.exe`가 있는 폴더에 저장하세요. [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/SHA256SUMS.txt)와 비교하고 스크립트 내용을 확인하세요.
+3. **그 폴더에서** PowerShell로 아래 명령을 실행하세요. Windows가 브라우저에서 내려받은 파일의 서명을 확인할 수 없다고 표시하면, [Microsoft 실행 정책 안내](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies)와 조직의 정책을 따르세요. 출처와 파일 해시, 파일 내용을 확인한 뒤 허용된 경우에만 해당 파일의 속성에서 차단을 해제합니다. 실행 정책을 시스템 전체에 적용할 필요는 없습니다.
+
+```powershell
+Get-FileHash -LiteralPath .\Update-Muse.ps1 -Algorithm SHA256
+```
+
+해시가 [v0.3.4의 SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/SHA256SUMS.txt)에 적힌 `Update-Muse.ps1` 값과 같아야 합니다. `-PlanOnly`로 대상과 변경 내역을 먼저 확인할 수 있습니다.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
@@ -16,18 +22,18 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
 
 ```powershell
 $h = Invoke-RestMethod http://127.0.0.1:8765/health
-$h | Select-Object status, bridge_version, bridge_build, tool_loop_guard
+$h | Select-Object status, bridge_version, bridge_build, tool_loop_guard, clarify_first
 $h.worker | Select-Object native_build, health_fresh, active_slots, waiting_queue, prefilling_slots | Format-List
 python smoke_muse.py --port 8765
 ```
 
-상태 조회는 추론 단계가 끝날 때 수집한 새 통계를 사용합니다. `worker.native_build`와 `bridge_build`는 모두 `20270101.4`이어야 합니다. `worker.health_fresh=true`일 때 활성·대기 요청 수를 확인하세요. `probe_pending` 또는 `degraded`는 유휴 상태를 확인할 수 없다는 뜻입니다. 이때 서버를 중단하지 말고 잠시 뒤 다시 조회하세요.
+상태 조회는 추론 단계가 끝날 때 수집한 새 통계를 사용합니다. `worker.native_build`와 `bridge_build`는 모두 `20270101.5`이어야 합니다. `worker.health_fresh=true`일 때 활성·대기 요청 수를 확인하세요. `probe_pending` 또는 `degraded`는 유휴 상태를 확인할 수 없다는 뜻입니다. 이때 서버를 중단하지 말고 잠시 뒤 다시 조회하세요.
 
-기본 설정으로 서버가 유휴 상태이면 첫 줄에서 `ok`, `0.3.3`, `20270101.4`, `True`를 확인할 수 있습니다. 두 번째 조회에서는 `20270101.4`, `True`와 세 개의 0을 확인하세요. 마지막 점검은 `SMOKE 6 / 6`으로 끝납니다. 실행 중이던 앱이 구버전 대화를 자동으로 다시 시작하지는 않습니다. 멈췄던 작업은 새 요청으로 이어가세요.
+기본 설정으로 서버가 유휴 상태이면 첫 줄에서 `ok`, `0.3.4`, `20270101.5`, `True`, `True`를 확인할 수 있습니다. 두 번째 조회에서는 `20270101.5`, `True`와 세 개의 0을 확인하세요. 마지막 점검은 `SMOKE 10 / 10`으로 끝납니다. 실행 중이던 앱이 구버전 대화를 자동으로 다시 시작하지는 않습니다. 멈췄던 작업은 새 요청으로 이어가세요.
 
 ### 오프라인 패치와 복구
 
-- [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/sakpung-muse-v0.3.3-update.zip)을 검증한 뒤 풀고 `MuseUpdate` 폴더 안에서 아래 명령을 실행하세요. 실제 설치 경로를 입력하세요. 이 폴더 안의 `payload`를 그대로 두면 다운로드 없이 패치합니다.
+- [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/sakpung-muse-v0.3.4-update.zip)을 검증한 뒤 풀고 `MuseUpdate` 폴더 안에서 아래 명령을 실행하세요. 실제 설치 경로를 입력하세요. 이 폴더 안의 `payload`를 그대로 두면 다운로드 없이 패치합니다.
 - 다운로드한 스크립트가 조직 정책이나 서명 요건으로 차단되면 정책을 유지하고 아래의 전체 ZIP 방식을 이용하세요.
 - 자체 수정한 런처는 유지됩니다. 추가 옵션을 직접 확인하세요. 다른 버전이나 수정된 서버 파일을 발견하면 덮어쓰지 않습니다. 패치 실패 시 자동 복구를 시도하고, 중단되면 같은 도구로 복구할 수 있습니다. 패치 후 수정한 파일은 자동으로 되돌리지 않습니다.
 
@@ -56,14 +62,14 @@ python smoke_muse.py --verify-weights "C:\Muse\models"
 
 ### Windows patch overview
 
-Download the [updater](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1) into the existing runtime folder. Verify it against the release checksums and review it. Stop the idle server and run the first PowerShell command above. Restart using the same environment and options. Verify the live build and run the six local checks. You can also extract the offline update ZIP and run the included script with `-InstallDir`. Use `-PlanOnly` to preview or `-Rollback` to restore the prior version with the server stopped. Custom launchers are retained. The patch replaces both GPU executables and updates the bridge. It preserves your weights, drafter, settings and execution policy. The optional `--verify-weights` command checks on-disk files only. Check the actual server's model path separately.
+Download the [updater](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/Update-Muse.ps1) into the existing runtime folder. Verify it against the release checksums and review it. Stop the idle server and run the first PowerShell command above. Restart using the same environment and options. Verify the live build and run the ten local checks. You can also extract the offline update ZIP and run the included script with `-InstallDir`. Use `-PlanOnly` to preview or `-Rollback` to restore the prior version with the server stopped. Custom launchers are retained. The patch replaces both GPU executables and updates the bridge. It preserves your weights, drafter, settings and execution policy. The optional `--verify-weights` command checks on-disk files only. Check the actual server's model path separately.
 
 ## 새 폴더에 전체 런타임을 준비하는 방법
 
 이전 모델 폴더, 드래프터와 실행 옵션을 유지하세요. 새 ZIP은 **서버를 실행하는 Windows PC**에서 준비합니다. 코딩 앱이 실행되는 PC와 다를 수 있습니다. 저장소 복제만으로는 실행 중인 버전이 바뀌지 않습니다.
 
 1. 기존 시작 명령과 모델 폴더의 절대 경로를 기록합니다. 이미 서버가 실행 중이라면 기존 주소의 `/health`에서 모델과 사용 중인 요청을 확인하세요. 기존 v0.3.1에는 버전 필드가 없을 수 있습니다.
-2. [v0.3.3 릴리스](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.3)에서 GPU에 맞는 Windows ZIP을 받고 `SHA256SUMS.txt`와 대조해 새 폴더에 풉니다. RTX 50은 `sm120a`, 40은 `sm89`, 30은 `sm86`입니다. 대신 저장소의 [Get-MuseRuntime.ps1](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseRuntime.ps1)을 검토한 뒤 아래처럼 사용할 수도 있습니다.
+2. [v0.3.4 릴리스](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.4)에서 GPU에 맞는 Windows ZIP을 받고 `SHA256SUMS.txt`와 대조해 새 폴더에 풉니다. RTX 50은 `sm120a`, 40은 `sm89`, 30은 `sm86`입니다. 대신 저장소의 [Get-MuseRuntime.ps1](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseRuntime.ps1)을 검토한 뒤 아래처럼 사용할 수도 있습니다.
 3. 요청이 끝난 뒤 기존 서비스를 중지하고, 새 폴더의 같은 종류의 런처에 기존 `-ModelDir`과 옵션을 전달합니다. 모델 서버를 사용하는 대화에서 업데이트한다면 중단 뒤에도 재시작할 수 있는 독립적인 실행 수단이 있는지 확인하세요. 실패하면 새 서버를 중지하고 기존 시작 명령으로 복구할 수 있습니다.
 4. 실제로 접속하는 주소에서 다음 결과와 [한글 응답](https://github.com/sakpung-dev/sakpung-muse/blob/main/README.md)을 확인하세요. 이전에 중단된 대화는 자동 재개되지 않습니다. 대상 PC를 지정해 새 메시지로 다시 요청하세요.
 
@@ -77,7 +83,7 @@ $health = Invoke-RestMethod 'http://127.0.0.1:8765/health'
 $health | Select-Object status, model, bridge_version, bridge_build, tool_loop_guard, search_guidance, exa_web
 ```
 
-기본값은 `ok`, `sakpung-muse-glimmer-1.5-30b`, `0.3.3`, `20270101.4`, `True`, `True`, `False`입니다. 기존 가중치가 있으면 다시 다운로드하지 마세요.
+기본값은 `ok`, `sakpung-muse-glimmer-1.5-30b`, `0.3.4`, `20270101.5`, `True`, `True`, `False`입니다. 기존 가중치가 있으면 다시 다운로드하지 마세요.
 
 ### 설치 직후 한 번에 확인하기
 
@@ -87,9 +93,85 @@ $health | Select-Object status, model, bridge_version, bridge_build, tool_loop_g
 python smoke_muse.py --port 8765
 ```
 
-정상이라면 `SMOKE 6 / 6`이 표시됩니다. 버전, 한글 스트리밍, OpenAI Chat·Responses 및 Anthropic Messages에서 임의의 확인 코드로 도구 왕복, 반복 결과 처리를 검사합니다. 모델이 제안한 명령은 실행하지 않습니다. 도구 응답은 로컬에서 만들어 주므로 외부 검색이나 특정 앱의 권한은 별도 확인이 필요합니다.
+정상이라면 `SMOKE 10 / 10`이 표시됩니다. 버전, 한글 스트리밍, OpenAI Chat·Responses 및 Anthropic Messages에서 임의의 확인 코드로 도구 왕복, 반복 결과 처리, 지역과 출발지를 되묻는 동작을 검사합니다. 메일 예시와 회의 준비 목록에 답하면서 전송·알림 생성 도구를 호출하지 않는지도 확인합니다. 모델이 제안한 명령은 실행하지 않습니다. 도구 응답은 로컬에서 만들어 주므로 외부 검색이나 특정 앱의 권한은 별도 확인이 필요합니다.
 
 The optional `smoke_muse.py` check targets the default local, unauthenticated server only. It contacts loopback, uses a new receipt for each API and never executes model-supplied code. No Internet search is performed. Run it when idle and review each failure before using the installation.
+
+<a id="runtime-034"></a>
+## v0.3.4에서 확인 질문과 검색이 동작하는 방식
+
+| 입력 | 기대하는 동작 |
+|---|---|
+| 오늘 날씨 어때? | 지역이 빠졌다면 도시나 동네를 묻습니다. 컴퓨터 이름과 IP로 위치를 추정하지 않습니다. |
+| 대전이야 | 앞서 날씨를 물었다면 제공된 지역과 시점을 사용합니다. 조회는 앱이 연결하고 허용한 도구로만 진행합니다. |
+| 내일 부산 가는 기차 시간 알려줘 | 출발역이 없으면 먼저 물어봅니다. 앞에서 이미 받은 정보는 대화에서 찾습니다. |
+| 스피커로 음악 좀 틀어줘 | 특정 기기를 선택해야 하는 재생 도구라면 먼저 이름을 묻습니다. |
+| 근처에 있는 문서를 찾아줘 | 대화 첫 질문에서 위치가 모호하면 어느 폴더를 검색할지 묻습니다. |
+| 지금 몇 시야? | 장소나 문맥이 없는 짧은 첫 질문에서는 서버의 시각과 UTC 오프셋을 함께 표시할 수 있습니다. 클라이언트 시간대는 따로 확인하세요. |
+| 금요일까지 제출하라는 메일 예시를 써 줘 | 채팅에 초안을 작성합니다. 자동 도구 선택에서는 메일 발송 도구를 제외합니다. |
+| 회의 예약할 때 어떤 정보를 받아야 해? | 날짜와 시간, 참석자 등 필요한 항목을 설명합니다. 일정이나 알림을 만들지 않습니다. |
+| cancel_job 호출 문법만 알려줘 | 클라이언트가 제공한 함수 이름과 인자에 맞춰 예시를 설명합니다. 작업을 취소하지 않습니다. |
+| 파이썬 설치 방법 설명해줘 | 실제 설치를 시작하지 않고 방법을 설명합니다. |
+
+단순 시각 응답에는 `bridge_clock` 표시가 붙습니다. 전용 시각 도구가 연결된 요청이나 사용자가 다른 지역을 지정한 질문은 이 규칙의 적용 대상에서 제외됩니다. 배포 전용 도구를 쓸 때는 요청에서 인식한 환경 이름과 도구 인자가 다르면 실행을 보류합니다. 예를 들어 `stage`와 `staging`은 서로 다른 환경일 수 있습니다. 대상 이름을 인식할 수 없는 경우도 있으므로 앱에서 한 번 더 확인하세요.
+
+자동 도구 선택에서 메일이나 공지 초안만 요청해 실행 도구를 제외한 경우, 짧은 요청은 본문을 확인한 뒤 한 번에 표시할 수 있습니다. 초안의 처음 4,096개 생성 토큰을 검사해 끝부분에서 같은 구절이 6번 이상 연속으로 108자 이상 반복되면 생성을 중단합니다. 이때 마지막으로 완성된 줄 또는 문장까지 남기고 이유를 표시합니다. 인용, 반복, 목록, 코드 등을 명시한 요청은 검사에서 제외합니다. 이 기능은 일반 대화나 코드 응답에는 적용되지 않습니다.
+
+자동 도구 선택이 켜져 있는 짧은 일정 안내문에서 날짜나 시각을 받지 못하면 생성 중 추가된 일부 날짜와 시각을 `[날짜]`, `[시각]`으로 표시합니다. 다른 작업의 짧은 도구 결과가 대화에 남아 있어도 이 검사를 수행합니다. 사용자가 이전 결과를 인용하거나 자료가 길면 원문 보존을 우선합니다. 한국어 요청에 날짜 단서가 전혀 없다면 본문에 새로 생긴 요일이나 ‘오늘’ 같은 표현도 일부 확인합니다. 이 검사를 위해 해당 초안은 본문이 완성된 뒤 표시될 수 있습니다. 첨부 자료, 외부 조회, 시간대 변환, 가상의 날짜를 지정한 예제 등은 대상에서 제외합니다. 초안을 보내기 전에는 수신자와 실제 일정을 확인하세요.
+
+간단한 농담이나 한 줄 인사처럼 짧은 글만 부탁한 경우에도 앞선 조회를 이어 가지 않고, 같은 반복 검사를 거칩니다. 한 문장이 끝나기도 전에 반복되면 중단 안내만 보일 수 있습니다. 웹 검색, 인용, 반복, 코드 작성, 게시 등의 요청은 이 단순 응답 경로를 사용하지 않습니다.
+
+기한과 할 일만 지정한 짧은 한국어 알림 문안에 한해, 모델이 임의로 연체료나 다른 기한, 요청하지 않은 제출물 등을 덧붙이면 브리지가 사용자가 준 기한과 동사로 정중한 한 문장을 만듭니다. 실제로 발송하지 않습니다. 자료명, 예외 조건, 형식, 여러 기한까지 지정한 요청은 이 단순화 대상에서 제외합니다. 모든 누락이나 오류를 잡을 수는 없으므로 실제 발송 전에 내용을 검토하세요.
+
+확인 질문은 모델과 HTTP 브리지가 함께 만듭니다. 짧은 일반 요청은 규칙으로 처리하거나, 최대 7개의 최근 대화 항목과 선언된 도구의 필수 필드를 참고해 **같은 서버**에서 짧은 추가 추론을 할 수 있습니다. 추가 추론은 도구를 실행하지 않습니다. 이 과정에서 첫 응답까지 시간이 더 걸릴 수 있습니다. OpenAI Chat 응답에서 로컬 질문에는 `sakpung_precision.label=bridge_clarification` 표시가 붙습니다.
+
+확인 질문과 함께 예약 생성, 메일 전송 같은 동작도 제안하면 인식된 실행 명령을 보류합니다. 일반적인 발송·공유 도구의 수신 주소에 현재 대화의 최근 사용자 입력에서 확인하지 못한 이메일 주소가 들어가면 주소 확인을 요청합니다. 도구 이름과 질문 표현을 바탕으로 판단하므로 앱에서 제공하는 도구 이름이나 설명이 모호하면 동작을 놓칠 수 있습니다.
+
+질문에 답한 뒤에도 정보가 틀리거나 불필요한 확인이 생길 수 있습니다. 결제, 예약, 파일 변경을 실행하는 앱은 인수, 권한, 사용자 승인과 실제 결과를 독립적으로 확인해야 합니다. 외부 조회를 원치 않으면 앱에서 웹 도구를 제외하세요. 모델을 설치하는 것만으로 브라우저 접근 권한이 생기지 않습니다. 브라우저가 보낸 성공한 읽기 결과의 URL과 요청한 HTTPS 주소가 일치할 때만 해당 조회의 출처를 자동으로 붙입니다.
+
+Cindy의 날씨 조회에서 허용된 도구가 목록 확인이나 브라우저 읽기 하나로 정해지면 이 두 종류의 도구 선택 단계만 온도 0으로 처리합니다. 일반 답변과 다른 도구의 샘플링 설정은 유지됩니다. 이 경로의 활성 여부는 `/health`의 `cindy_weather_greedy`로 확인할 수 있습니다. `SAKPUNG_CLARIFY_FIRST=0`이면 해당 선택 절차도 꺼집니다.
+
+한국어로 오늘이나 내일의 날씨를 간단히 물었을 때, 클라이언트가 읽은 네이버 검색 결과에서 지역, 날짜와 예보 항목을 확인할 수 있으면 브리지가 기온과 강수 확률을 정리합니다. 이 응답에는 `bridge_weather_reading` 표시가 붙습니다. 현재 관측과 일간 예보를 구분합니다. 브리지가 직접 페이지를 방문하지는 않습니다. 날짜나 지역을 대조할 수 없으면 확인이 어렵다고 안내하거나 모델이 읽은 내용을 바탕으로 답합니다. 정보가 없는 경우에는 값을 추측하지 마세요.
+
+Cindy의 도구 목록이 제공된 경우 모델이 브라우저 읽기를 너무 일찍 요청할 수 있습니다. 이때 허용된 도구 목록 조회로만 좁히고, URL과 검색어는 그 단계에서 전달하지 않습니다. 실제 읽기는 목록 확인과 앱의 허용 절차를 거쳐야 합니다.
+
+확인 질문을 표시하는 도구의 바깥 닫기 태그가 누락돼도 질문 배열이 완전하고 형식과 내용 검사를 통과하면 질문을 대화창에 텍스트로 표시할 수 있습니다. 이때 도구를 다시 호출하지 않습니다. 실행 명령은 이 방식으로 복원하지 않습니다.
+
+현재 저장소를 수정할 때 연결된 목록 도구가 작업 폴더가 비었다고 보고하면 저장소 경로와 작업 대상을 먼저 묻습니다. 검색 결과가 없거나 하위 폴더가 빈 경우에는 이 규칙을 적용하지 않습니다.
+
+현재 날씨를 물을 때 직접 인터넷 검색을 금지했고 대화에 예보 자료도 없으면, 수치를 추측하지 않고 확인에 필요한 자료를 안내합니다. 짧은 일반 설명은 도구가 필요한 진단이나 웹 조회와 구분하며, 추론 강도와 출력 형식을 지정하면 요청을 우선합니다.
+
+### PowerShell 5.1에서 요청 형식 확인하기
+
+`messages`에는 `role`과 `content`를 담은 객체를 나란히 넣으세요. 예를 들어 `$messages = @(@{ role = 'user'; content = '안녕' })`를 쓸 수 있습니다. JSON 배열을 이미 받았다면 먼저 `$parsed = $json | ConvertFrom-Json`처럼 변수에 담고 `$messages = @($parsed)`로 구성하세요. 배열이 `value`, `Count` 속성 아래에 들어가면 서버는 도구를 호출하거나 추론을 시작하기 전에 HTTP 400으로 형식을 안내합니다. 한글 요청은 UTF-8 바이트로 보내세요.
+
+### CUDA와 Host KV
+
+무손실 비교의 기준은 배포한 HybNV4 혼합 양자화 모델입니다. 일반 요청은 프리필에서 `d2_mixed`를 사용할 수 있습니다. 전체 요청에 엄격한 W4A16을 지정하려면 OpenAI Chat JSON의 최상위에 `"require_lossless": true`를 넣고 응답의 `sakpung_precision` 값을 확인하세요. 아래 수치는 엄격한 경로에서 측정했습니다.
+
+- `sm120a`에서는 전역 어텐션에 쓰는 페이지 중 1/64 이상이 RAM에 매핑되고 단일 요청의 기본 검증이 16행일 때 8개 행이 같은 타일을 공유할 수 있습니다. 별도의 런타임 LoRA와 기존 `tree_attn8` 경로는 제외합니다. 전체 페이지와 원래 분할 순서를 유지합니다. 창 어텐션(SWA)은 이 타일 공유를 사용하지 않습니다. 기존 16분할 병합 경로에는 고정 크기 커널을 추가했습니다.
+- `/health`의 `worker.host_shared_enabled`는 사용 가능 여부입니다. 실제 사용은 `worker.host_shared_steps` 증가로 확인합니다. KV가 모두 VRAM에 있으면 이 수치가 0인 것이 정상입니다. `worker.fixed_merge`는 고정 병합 설정입니다. `sm89`와 `sm86`은 이 두 기능이 기본적으로 꺼져 있습니다.
+- RTX 5090, 전력 제한 400W, 단일 요청, T=0, strict W4A16, 동일 F70과 v12에서 검증했습니다. RAM 경로를 강제로 사용하는 별도 시험에서 13개 요청의 생성 토큰 1,664개가 직전 빌드와 모두 일치했습니다. 입력 6,149토큰, 생성 128토큰, 3회 중앙값은 71.62 → 287.02 tok/s였습니다. **RAM 강제 배치 시험**으로, 일반 VRAM 실행이나 전체 1M 입력의 생성 속도를 나타내지 않습니다. 이 빌드의 GPU 실측 범위는 RTX 5090입니다.
+- 위 입력은 번호와 속성이 반복되는 목록의 복사 과제입니다. 같은 과제에서 RAM을 강제하지 않은 기존 설정의 디코드 속도는 430.89 → 432.00 tok/s였습니다. 이 설정에서는 공유 읽기 조건에 해당하지 않았습니다. 대화나 코딩 작업의 속도는 입력과 출력에 따라 달라집니다.
+- 별도 단일 레이어 시험에서는 32,769~1,048,576토큰 크기의 합성 입력에 대해 기존 커널과 최종 출력 12,124,160개 및 중간값 197,017,600개를 대조했습니다. 검사한 범위에서 비트 차이가 없었습니다. 파라미터와 입력이 달라지면 성능도 달라지므로 실제 서비스의 지연 시간은 사용 중인 설정에서 비교하세요.
+
+### Runtime controls
+
+The defaults apply to ordinary conversational requests. Special formats, explicit tool choices and some mixed tasks bypass these checks. A short local inference may help decide whether to ask for a missing input. The host still validates, authorizes and executes tools. Clients can expose different capabilities, even when using the same model. A browser tool is distinct from the PC's default browser application.
+
+Brief standalone writing requests such as a one-line greeting or joke can also stop an earlier lookup and use the repeat check. Requests for search, code, quoted text or delivery do not use this shortcut.
+
+For a short Korean reminder specifying just a deadline and an action, the bridge can reconstruct a one-sentence draft from those two fields if the generated text drops them or adds details such as an unsupported fee. Explicit formats, named materials and multiple deadlines are outside this narrow recovery rule. Nothing is sent. Review drafts before use.
+
+If the client offers Cindy browser tools for a weather request, the constrained catalog and read decisions use greedy decoding. Normal generated answers retain the requested sampling settings. The full check includes two simulated writing requests. Review drafts, recipients and permissions in the client before sending.
+
+Set the following environment variables before starting the process and restart to change the defaults. Removing the variables restores the package defaults.
+
+| Setting | Effect |
+|---|---|
+| `SAKPUNG_CLARIFY_FIRST=0` | Disable the new intake checks. For OpenAI Chat, `"clarify_first": false` opts out per request. |
+| `SAKPUNG_HOST_SHARED=0` | Disable shared reads of mapped global KV pages. |
+| `SAKPUNG_FIXED_MERGE=0` | Disable the fixed-size 16-way merge specialization. |
 
 ## 설치 후 꼭 확인할 동작
 
@@ -97,7 +179,7 @@ The optional `smoke_muse.py` check targets the default local, unauthenticated se
 - **파일 작업** · 읽기와 쓰기 도구를 함께 제공하는 앱에서 파일을 지정해 수정하거나 여러 파일의 내용을 합치는 일반적인 요청은 먼저 원본을 읽도록 유도합니다. 앱이 실제로 저장했는지 파일 내용과 변경 내역을 확인하세요.
 - **한국어** · Windows PowerShell 5.1에서 직접 JSON을 보낼 때는 아래 예시처럼 UTF-8 바이트와 `charset=utf-8`을 함께 사용하세요. 전송 전에 물음표로 바뀐 글자는 서버에서 되살릴 수 없습니다.
 
-## Tool-call recovery in v0.3.3
+## Tool-call recovery in v0.3.4
 
 - The bridge checks the last 96 messages of the current turn for a repeated suffix of one to four complete tool rounds. Calls must have matching IDs and equal arguments and outputs. The order of parallel results does not matter. Shell transport timeouts do not distinguish otherwise identical commands. A new user turn resets the check.
 - After two identical rounds it keeps the latest copy in the temporary model prompt, asks for a different action and filters a further matching call. A useful sibling call can still proceed. Recognized wait tools, explicit polling prompts and forced tool choices are exempt from this loop check. It does not run commands, grant permissions, alter stored chat history or maintain a cross-user cache.
@@ -111,7 +193,7 @@ The optional `smoke_muse.py` check targets the default local, unauthenticated se
 
 ## 처음 사용하는 경우
 
-1. GPU에 맞는 [Windows ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.3)을 새 폴더에 풉니다. 기존 모델 폴더는 그대로 사용합니다. 서버를 시작한 뒤 새 PowerShell에서 `(Invoke-RestMethod http://127.0.0.1:8765/health).bridge_version`이 `0.3.3`인지 확인합니다.
+1. GPU에 맞는 [Windows ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.4)을 새 폴더에 풉니다. 기존 모델 폴더는 그대로 사용합니다. 서버를 시작한 뒤 새 PowerShell에서 `(Invoke-RestMethod http://127.0.0.1:8765/health).bridge_version`이 `0.3.4`인지 확인합니다.
 2. 코딩 도구에서 검색 함수가 이미 연결되어 있으면 평소처럼 질문하세요. Cindy Pi에선 검색 함수가 없을 때 허용된 기본 브라우저를 먼저 찾도록 안내합니다. 브라우저를 쓸 때 공개 검색어가 검색 사이트로 전달됩니다. 고객 정보, 비공개 코드, 토큰은 검색어에 넣지 마세요.
 3. 도구가 없는 채팅에서 공개 웹을 검색하려면 서버를 시작할 때 **선택 사항**인 `-ExaWeb`을 붙입니다. 예시 명령은 RTX 5090용입니다. 다른 GPU에서는 실행 파일 이름만 해당 GPU용으로 바꾸세요.
 
@@ -195,6 +277,6 @@ Run `python test_search.py` and `python test_tool_loop.py` beside the bridge for
 
 ### Checking a running server
 
-After restart, verify both `bridge_build` and `worker.native_build` equal `20270101.4`. Check `worker.health_fresh` before reading the slot counters. A pending snapshot is reported as `degraded`. Wait and retry. A stalled scheduler returns HTTP 503. A missing sample cannot establish that the GPU is idle. Monitor `scheduler_steps`, `max_step_ms` and `steps_ge_1s` when diagnosing slow requests. The allocator now reuses idle GPU pages before allocating new pages in system RAM. It checks the identity of a recycled parent page before reusing cached suffixes. `kv_host_used_pages` reports current use, while `kv_host_allocations` and `kv_vram_reclaims` accumulate since startup.
+After restart, verify both `bridge_build` and `worker.native_build` equal `20270101.5`. Check `worker.health_fresh` before reading the slot counters. A pending snapshot is reported as `degraded`. Wait and retry. A stalled scheduler returns HTTP 503. A missing sample cannot establish that the GPU is idle. Monitor `scheduler_steps`, `max_step_ms` and `steps_ge_1s` when diagnosing slow requests. The allocator now reuses idle GPU pages before allocating new pages in system RAM. It checks the identity of a recycled parent page before reusing cached suffixes. `kv_host_used_pages` reports current use, while `kv_host_allocations` and `kv_vram_reclaims` accumulate since startup.
 
 Output budgets include reasoning tokens. If a completion ends with `length` and has no visible answer, allow more output tokens for that request. Validate the final text and any required JSON schema separately.

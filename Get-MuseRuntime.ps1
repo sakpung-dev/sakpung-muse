@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-Prepare a verified SAKPUNG Muse v0.3.3 Windows runtime in a new folder.
+Prepare a verified SAKPUNG Muse v0.3.4 Windows runtime in a new folder.
 .DESCRIPTION
 On a multi-GPU server select -GpuIndex N. To prepare a download for a
 different PC, specify -Architecture sm120a, sm89, or sm86 instead.
@@ -26,11 +26,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$version = '0.3.3'
+$version = '0.3.4'
 $digests = @{
-    'sm120a' = 'cfd337acc1313d3f49f26e2e2b727f8b1f991d3651af8c8d11938e43a408c4b6'
-    'sm89'   = '4f9e9f0cdd851f4cbf68cb10dc6871841c6b2182de6ed63bb0d04825d0064b52'
-    'sm86'   = 'e4cad771069b5a2ed143493162d5e1458c5b072d30c9cf1cff39bdac97d0790b'
+    'sm120a' = 'ef58b6974a91261fb538d3df9a0490b54a15a3ce76414b030a9e6b8870fbec39'
+    'sm89'   = 'dcc0c4f4540e9b0f149f1ab9b622a1ed8e577f6c911341bef13802f7ffd838db'
+    'sm86'   = '9c3a8279184d5515baa29048beda0cc6d47a96c374dbe71e63cc73ec43ff5f6f'
 }
 $gpu = $null
 $launcher = $null
