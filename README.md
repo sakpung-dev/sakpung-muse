@@ -34,12 +34,12 @@
   30B Dense 모델을 단순 NVFP4로 일괄 양자화하면 어텐션 민감층과 K/V에서 품질 손실이 커집니다. SAKPUNG은 **초반·중간·후반 민감 12개 층(`L0–L3`, `L12–L15`, `L48–L51`)의 어텐션 5개 투영(`Q/Gate/K/V/O`) 전체를 `FP8 E4M3`로 보존**하고, 나머지 40개 층에서도 **`K/V`는 `FP8 E4M3`** 로 유지하면서 **MLP는 `NVFP4 E2M1`** 로 패킹했습니다. 임베딩·RMSNorm은 원본 `BF16` 그대로이며, 디코드·검증 연산은 **`Mixed NVFP4A16-FP8 (HybNV4)` 기준 100% 무손실 `W4A16` 활성화 + 100% 무손실 `BF16` KV 캐시**로 동작합니다 (`16.87 GiB` 단일 `.sakp` 컨테이너).
 - **F70 통합 단일 배포 & 1:1 on-policy 20k Mega-QAT 드래프터:**
   쉽게 포기하지 않는 끈기(Grit)·멀티스텝 툴 호출·웹검색 신뢰성을 강화한 **F70 행동 튜닝**을 런타임 LoRA 오버헤드 없이 `muse-glimmer-1.5-30b-hybnv4.sakp` 본체에 직접 병합했고(`12`문항 실전 행동 평가 `11/12` 통과 · 근성 `4/4` · 웹검색 `4/4`), 이 F70 타깃에 100% on-policy로 맞춘 20,000-step 22개 카테고리 Mega-QAT 드래프터 `dflash2-nvfp4-ko.sakp` (`1.97 GiB`)를 한 세트로 제공합니다.
-- **RTX 5090 (`32 GB`, `400 W` 고정 · `c=1` 단일 요청 실측):**
-  **`T=0` `252.6 tok/s`** (`step 13.87 ms`, `acc 3.71`) · **`T=0.35` `226.5 tok/s`** (`step 14.18 ms`, `acc 3.38`). 드래프터 죽은 VRAM `-1.87 GiB` 회수 + File7 Host 스테이징(`0–20 MiB` 제로-스파이크)으로 **순수 VRAM 무손실 BF16 KV `902,080` 토큰** (`16`슬롯 기본 `807,040` · `--host-kv-gb 1.5` 병행 시 **`1M+` 토큰**), 다중 슬롯 `c=16` 무손실 `W4A16` `776.2 tok/s` (`--auto-d2` `1,051.5 tok/s`).
-- **RTX 4090 (`24 GB`, `sm_89`) & RTX 3090 (`24 GB`, `sm_86`):**
-  동일 `.sakp` 파일 1원화(재양자화 0%). RTX 4090 순정 `24 GB`에서 `c=1` **`196.4 tok/s`** (`--no-draft` 대비 **`4.40×`**) · `c=16` `625.4 tok/s` (`sm_120a` 대비 FP4 디퀀트 오차 `0-bit`). RTX 3090(`sm_86`)은 하드웨어 전수 일치 소프트웨어 FP8/E4M3 변환(`0/256`, `0/65,536`, `0/256` 오차)으로 `0 error / 0 spill` 네이티브 빌드 완료.
-- **16 GB (RTX 5080 / 5070 Ti) & 12 GB `c=1` 최속 DMA (`PCIe 5.0 ×16` 표준 기준 · `k=48`):**
-  **`v0.3.1` 3단 무손실 가속(`compact5l` 경량 드래프터 `-865 MiB` + `down_proj` `71.3 MiB` 마이크로-슬랩 DMA `-285 MiB` + 무정지 Wrap-Around 프리페치, 타깃 양자화 0변경):** 단일 GPU 표준 `PCIe 5.0 ×16` (`55 GB/s`) 기준 **16 GB 헤드리스(`D=20`, `15.05 GiB`) `~120–130 tok/s` (`T=0.35` `~100–106` · 코드 `~160+`)**, **16 GB 윈도우 데스크톱(`D=28`, `14.49 GiB`) `~90–94 tok/s` (`T=0.35` `~75–79` · 코드 `~120+`)**, **12 GB(`N=26`, `11.20 GiB`) `~33–34 tok/s`** (모두 `169K`/`84K` 무손실 BF16 KV, `0 MiB` 로드 스파이크, `97.1%` PCIe 와이어 효율 실측 기반 환산). *(참고: 테스트 보드가 `PCIe 5.0 ×8` 레인 분할 환경이어서 ×8 `28.5 GB/s` 직접 실측치는 `D=20` **`62.17 tok/s`** (`T=0.35` `50.83`, `v0.3.0` 대비 **`+65.0%`**) / `D=28` **`45.64 tok/s`** (`+48.2%`) / `N=26` **`16.69 tok/s`** (`+5.2%`) — 전 티어 `SHA16=464565f92a92983b` 100% 비트동일 검증 완료.)*
+- **RTX 5090 (`32 GB`, `400 W` 고정 · `c=1` 단일 요청 실측 · 기본 `1M` 컨텍스트):**
+  **`T=0` `252.6 tok/s`** (`step 13.87 ms`, `acc 3.71`) · **`T=0.35` `226.5 tok/s`** (`step 14.18 ms`, `acc 3.38`). 기본 `start_5090.ps1` (`-HostKvGb 3.5`) 실행만으로 **무손실 BF16 KV `1,079,232` 토큰 (`1M+` · `797K` VRAM + `282K` Host)** 을 바로 제공하며(`-HostKvGb 0` 시 순수 VRAM `807K–902K`), 다중 슬롯 `c=16` 무손실 `W4A16` `776.2 tok/s` (`--auto-d2` `1,051.5 tok/s`).
+- **RTX 4090 (`24 GB`, `sm_89`) & RTX 3090 (`24 GB`, `sm_86` · 64 GB+ RAM 자동 `1M`):**
+  동일 `.sakp` 파일 1원화(재양자화 0%). 시스템 RAM을 자동 감지해 **`64 GB+` RAM이면 기본 `1M+` (`1,106,176` 토큰 · `219K` VRAM + `887K` Host, `-HostKvGb 11.0`)**, **`32 GB` RAM이면 안전하게 `~541K` (`-HostKvGb 4.0`)** 로 자동 기동합니다. RTX 4090 순정 `24 GB` 실기에서 `c=1` **`196.4 tok/s`** (`--no-draft` 대비 **`4.40×`**) · `c=16` `625.4 tok/s` (`sm_120a` 대비 FP4 디퀀트 오차 `0-bit`, `T=0` 100% 비트동일).
+- **16 GB (RTX 5080 / 5070 Ti) & 12 GB `c=1` 최속 DMA (`PCIe 5.0 ×16` 표준 기준 · `k=48` · 기본 `256K+` 무손실 BF16 KV):**
+  **`v0.3.1` 3단 무손실 가속(`compact5l` 경량 드래프터 `-865 MiB` + `down_proj` `71.3 MiB` 마이크로-슬랩 DMA `-285 MiB` + 무정지 Wrap-Around 프리페치, 타깃 양자화 0변경):** 단일 GPU 표준 `PCIe 5.0 ×16` (`55 GB/s`) 기준 **16 GB 헤드리스(`D=20`, `15.05 GiB`) `~120–130 tok/s` (`T=0.35` `~100–106` · 코드 `~160+`)**, **16 GB 윈도우 데스크톱(`D=28`, `14.49 GiB`) `~90–94 tok/s` (`T=0.35` `~75–79` · 코드 `~120+`)**, **12 GB(`N=26`, `11.20 GiB`) `~33–34 tok/s`** (기본 **`266K` (16 GB) / `262K` (12 GB, 정확히 `256K`) 무손실 BF16 KV**, `-HostKvGb 13`으로 최대 `1M`까지 확장 가능, `0 MiB` 로드 스파이크, `97.1%` PCIe 와이어 효율 실측 기반 환산). *(참고: 테스트 보드가 `PCIe 5.0 ×8` 레인 분할 환경이어서 ×8 `28.5 GB/s` 직접 실측치는 `D=20` **`62.17 tok/s`** (`T=0.35` `50.83`, `v0.3.0` 대비 **`+65.0%`**) / `D=28` **`45.64 tok/s`** (`+48.2%`) / `N=26` **`16.69 tok/s`** (`+5.2%`) — 전 티어 `12.3K / 7.5K` 장문 Host-KV 니들 포함 `100%` 비트동일 검증 완료.)*
 - **Zero-VRAM Streaming Vision & 원샷 설치:**
   선택형 `vision-vit-bf16.safetensors` (`50L BF16 ViT`, `809` 텐서 원본, GPU 상주 **`0.000 MiB`**)로 OpenAI `image_url` 멀티모달 요청을 지원하며, 아래 `hf download` + `start_*.ps1` 한 줄로 바로 기동·`bench_muse_http.py` 실측까지 끝낼 수 있습니다.
 
@@ -63,12 +63,25 @@ All tiers run the **exact same `5.20 bpw` (`4.66 bpw` blocks) `Mixed NVFP4A16-FP
 
 | VRAM Tier | Example GPUs | Launcher & Profile | Peak VRAM (Boot Spike) | Lossless BF16 KV | **`c=1` Speed (`tok/s`)** | Status |
 | :---: | :--- | :--- | :---: | :---: | :--- | :--- |
-| **`32 GB`** | **RTX 5090** | `start_5090.ps1` (`clean956`, `400 W`) | `29.74 GiB` (`0–20 MiB`) | **`902,080` VRAM** (`807K` @ 16 slots · `1M+` w/ 1.5G Host) | **`252.6` (`T=0`) / `226.5` (`T=0.35`)** · `c=16` `776.2` (`D2` `1,051.5`) | **v0.3.1 Live Verified** |
-| **`24 GB`** | **RTX 4090** (stock) | `start_4090.ps1` (`clean956_sm89`) | `23.14 GiB` | `~220K+` VRAM / **`1M` w/ 8G Host** | **`196.4` (`c=1` stock)** · `c=2` `326.4` · `c=16` `625.4` | **v0.1 Measured + v0.3 Build Verified** |
-| **`24 GB`** | **RTX 3090** | `start_3090.ps1` (`clean956_sm86`) | `< 23.0 GiB` | `~220K+` VRAM / **`1M` w/ 8G Host** | Native `sm_86` (`0`-err SW FP8) | **v0.3 Build & Math Verified** |
-| **`16 GB` (Headless)** | **RTX 5080** / 5070 Ti / 5060 Ti 16G (`0 MiB`) | `start_16gb_c1.ps1 -StreamDownLayers 20 -ReserveMb 2200` (`compact5l`) | **`15.05 GiB`** (`0 MiB`) | **`169,472`** (`8K` V + `161K` H) | **`~120–130` (`T=0`) / `~100–106` (`T=0.35`)** @ `PCIe 5.0 ×16*` *(62.2 / 50.8 @ ×8, **+65%**)* | **v0.3.1 97.1% Wire Certified** |
-| **`16 GB` (Desktop)** | **RTX 5080** · 5070 Ti · 4080 · 4070 Ti S | `start_16gb_c1.ps1` (`D=28`, `compact5l`, default) | **`14.49 GiB`** (`0 MiB`, desktop-safe) | **`169,472`** (`8K` V + `161K` H) | **`~90–94` (`T=0`) / `~75–79` (`T=0.35`)** (**Code `~120+`**) @ `PCIe 5.0 ×16*` *(45.6 / 37.5 @ ×8, **+48%**)* | **v0.3.1 Bit-Exact Verified** |
-| **`12 GB`** | **RTX 5070** · 4070 · 3080 12G · 3060 12G | `start_12gb_c1.ps1` (`N=28` desktop / `N=26` headless, `compact5l`) | **`11.20 GiB`** (`0 MiB`) | **`84,736`** (`4K` V + `80K` H) | **`~33–34` (`T=0`)** (Code `~44+`) @ `PCIe 5.0 ×16*` *(16.7 @ ×8, **+5.2%**)* | **v0.3.1 97.1% Wire Certified** |
+| **`32 GB`** | **RTX 5090** | `start_5090.ps1` (`clean956`, `400 W`, default `HostKvGb 3.5`) | `29.59 GiB` (`0–20 MiB`) | **`1M+` (`1,079,232`)** (`797K` V + `282K` H · `807K–902K` VRAM-only) | **`252.6` (`T=0`) / `226.5` (`T=0.35`)** · `c=16` `776.2` (`D2` `1,051.5`) | **v0.3.1 Live Verified** |
+| **`24 GB`** | **RTX 4090** (stock) | `start_4090.ps1` (`clean956_sm89`, auto-RAM) | `21.69 GiB` (`0 MiB`) | **Auto `1M+` (`1,106,176`)** @ `64GB+` RAM (`~541K` @ `32GB`) | **`196.4` (`c=1` stock)** · `c=2` `326.4` · `c=16` `625.4` | **v0.3.1 Live Verified** |
+| **`24 GB`** | **RTX 3090** | `start_3090.ps1` (`clean956_sm86`, auto-RAM) | `< 22.0 GiB` | **Auto `1M+`** @ `64GB+` RAM (`~541K` @ `32GB`) | Native `sm_86` (`0`-err SW FP8) | **v0.3.1 Build & Math Verified** |
+| **`16 GB` (Headless)** | **RTX 5080** / 5070 Ti / 5060 Ti 16G (`0 MiB`) | `start_16gb_c1.ps1 -StreamDownLayers 20 -ReserveMb 2200` (`compact5l`) | **`15.05 GiB`** (`0 MiB`) | **`266,240` (`256K+`)** (`8K` V + `258K` H · up to `1M` w/ `-HostKvGb 13`) | **`~120–130` (`T=0`) / `~100–106` (`T=0.35`)** @ `PCIe 5.0 ×16*` *(62.2 / 50.8 @ ×8, **+65%**)* | **v0.3.1 97.1% Wire Certified** |
+| **`16 GB` (Desktop)** | **RTX 5080** · 5070 Ti · 4080 · 4070 Ti S | `start_16gb_c1.ps1` (`D=28`, `compact5l`, default) | **`14.49 GiB`** (`0 MiB`, desktop-safe) | **`266,240` (`256K+`)** (`8K` V + `258K` H · up to `1M` w/ `-HostKvGb 13`) | **`~90–94` (`T=0`) / `~75–79` (`T=0.35`)** (**Code `~120+`**) @ `PCIe 5.0 ×16*` *(45.6 / 37.5 @ ×8, **+48%**)* | **v0.3.1 Bit-Exact Verified** |
+| **`12 GB`** | **RTX 5070** · 4070 · 3080 12G · 3060 12G | `start_12gb_c1.ps1` (`N=28` desktop / `N=26` headless, `compact5l`) | **`10.78–11.20 GiB`** (`0 MiB`) | **`262,144` (`256K`)** (`4K` V + `258K` H · up to `1M` w/ `-HostKvGb 13`) | **`~33–34` (`T=0`)** (Code `~44+`) @ `PCIe 5.0 ×16*` *(16.7 @ ×8, **+5.2%**)* | **v0.3.1 97.1% Wire Certified** |
+
+---
+
+## Context Length (`1M` / `256K+`) & `-HostKvGb` Manual
+
+Because only 13 of 52 layers are Global attention (`13 KiB / token` in 100% lossless BF16; 39 SWA layers stay fixed at a `2,048`-token window), **every VRAM tier (`12 GB → 32 GB`) supports up to the full `1M` (`1,048,576`) context ceiling** via `-HostKvGb` (`~80,640` lossless BF16 tokens per `1 GiB` of pinned system RAM):
+
+| VRAM Tier | Launcher Default (`-HostKvGb`) | Default Lossless BF16 KV | How to Override / Expand |
+| :---: | :--- | :--- | :--- |
+| **`32 GB`** | **`-HostKvGb 3.5`** (default `1M`) | **`1,079,232` (`1M+`)** (`797K` VRAM + `282K` Host) | Pass `-HostKvGb 0` for pure-VRAM only (`807K` @ 16 slots / `902K` @ 1 slot) |
+| **`24 GB`** | **Auto RAM detection**:<br>• `>= 64 GB` RAM → **`-HostKvGb 11.0`**<br>• `< 64 GB` RAM → **`-HostKvGb 4.0`** | • `64 GB+` RAM: **`1,106,176` (`1M+`)** (`219K` V + `887K` H)<br>• `32 GB` RAM: **`~541K`** (`219K` V + `322K` H) | Explicitly pass `-HostKvGb 11.0` (or `0` for `~226K` VRAM-only) to override auto detection |
+| **`16 GB`** | **`-HostKvGb 3.2`** (default `256K+`) | **`266,240` (`260K` / `256K+`)** (`8K` VRAM + `258K` Host) | Pass `-HostKvGb 6.5` (~`532K`) or `-HostKvGb 13.0` (`1M` max, requires `32 GB+` RAM) |
+| **`12 GB`** | **`-HostKvGb 3.2`** (default `256K`) | **`262,144` (`256K`)** (`4K` VRAM + `258K` Host) | Pass `-HostKvGb 1.0` (`84K`) on tight RAM, or `-HostKvGb 13.0` (`1M` max, `32 GB+` RAM) |
 
 ---
 
@@ -170,19 +183,20 @@ hf download sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8 vision-vit-bf16.safe
 ### 3. One-Click Launch (`http://127.0.0.1:8765/v1`)
 
 ```powershell
-# RTX 5090 (32 GB · 807K VRAM KV @ 16 slots / 902K @ 1 slot; pass -HostKvGb 1.5 for 1M+):
+# RTX 5090 (32 GB · default 1M BF16 KV via HostKvGb=3.5; pass -HostKvGb 0 for 807K-902K pure-VRAM only):
 .\start_5090.ps1 -ModelDir .\models
 
-# RTX 4090 (24 GB · sm89 ZIP) or RTX 3090 (24 GB · sm86 ZIP · 1M BF16 KV w/ 8 GiB Host):
+# RTX 4090 (24 GB · sm89 ZIP) or RTX 3090 (24 GB · sm86 ZIP):
+# Auto-detects system RAM: >=64 GB RAM -> 1M BF16 KV (HostKvGb=11.0); <64 GB RAM -> ~541K (HostKvGb=4.0)
 .\start_4090.ps1 -ModelDir .\models
 .\start_3090.ps1 -ModelDir .\models
 
-# 16 GB GPUs (RTX 5080 / 5070 Ti / 4080 / 4070 Ti · v0.3.1 compact5l desktop-safe default D=28, k=48):
+# 16 GB GPUs (RTX 5080 / 5070 Ti / 4080 / 4070 Ti · v0.3.1 compact5l desktop-safe D=28, default 266K / 256K+ BF16 KV):
 .\start_16gb_c1.ps1 -ModelDir .\models
 # Headless 0-MiB 16 GB GPU (v0.3.1 max speed D=20 · +65%):
 .\start_16gb_c1.ps1 -ModelDir .\models -StreamDownLayers 20 -ReserveMb 2200
 
-# 12 GB GPUs (RTX 5070 / 4070 / 3060 12G · v0.3.1 compact5l desktop-safe default N=28, k=48; pass -StreamLayers 26 -ReserveMb 2200 if headless):
+# 12 GB GPUs (RTX 5070 / 4070 / 3060 12G · v0.3.1 compact5l desktop-safe N=28, default 262K / 256K BF16 KV; pass -StreamLayers 26 -ReserveMb 2200 if headless):
 .\start_12gb_c1.ps1 -ModelDir .\models
 ```
 
