@@ -2,9 +2,10 @@
 
 # SAKPUNG (삭풍 朔風) — Muse-Glimmer 1.5 30B Mixed-NVFP4A16-FP8 (`v0.3.0`)
 
-**Single-GPU Windows x64 CUDA Runtime for Muse-Glimmer 1.5 30B Dense (`Mixed NVFP4A16-FP8 / HybNV4`)**
+**Single-GPU Windows x64 CUDA Runtime for Muse-Glimmer 1.5 30B Dense (`Mixed NVFP4A16-FP8` · `5.20 bpw` Overall / `4.66 bpw` Blocks)**
 **100% Lossless W4A16 Activations · 100% Lossless BF16 KV Cache · `12 GB → 32 GB` Single-GPU Coverage**
 
+[![Precision: 5.20 bpw](https://img.shields.io/badge/Precision-5.20%20bpw%20(4.66%20blocks)-34d399?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-38bdf8?style=flat-square)](LICENSE)
 [![Release: v0.3.0](https://img.shields.io/badge/Release-v0.3.0-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.0)
 [![Hugging Face](https://img.shields.io/badge/Weights-Mixed--NVFP4A16--FP8-fbbf24?style=flat-square)](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)
@@ -22,7 +23,7 @@
 
 ## 한국어 설명
 
-- **왜 `Mixed NVFP4A16-FP8` (혼합 양자화 · `HybNV4`) 인가?**
+- **왜 `Mixed NVFP4A16-FP8` (`5.20 bpw` 전체 · `4.66 bpw` 블록 — 순수 NVFP4 `4.50 bpw` 대비 상위 정밀도) 인가?**
   30B Dense 모델을 단순 NVFP4로 일괄 양자화하면 어텐션 민감층과 K/V에서 품질 손실이 커집니다. SAKPUNG은 **초반·중간·후반 민감 12개 층(`L0–L3`, `L12–L15`, `L48–L51`)의 어텐션 5개 투영(`Q/Gate/K/V/O`) 전체를 `FP8 E4M3`로 보존**하고, 나머지 40개 층에서도 **`K/V`는 `FP8 E4M3`** 로 유지하면서 **MLP는 `NVFP4 E2M1`** 로 패킹했습니다. 임베딩·RMSNorm은 원본 `BF16` 그대로이며, 디코드·검증 연산은 **`Mixed NVFP4A16-FP8 (HybNV4)` 기준 100% 무손실 `W4A16` 활성화 + 100% 무손실 `BF16` KV 캐시**로 동작합니다 (`16.87 GiB` 단일 `.sakp` 컨테이너).
 - **F70 통합 단일 배포 & 1:1 on-policy 20k Mega-QAT 드래프터:**
   쉽게 포기하지 않는 끈기(Grit)·멀티스텝 툴 호출·웹검색 신뢰성을 강화한 **F70 행동 튜닝**을 런타임 LoRA 오버헤드 없이 `muse-glimmer-1.5-30b-hybnv4.sakp` 본체에 직접 병합했고(`12`문항 실전 행동 평가 `11/12` 통과 · 근성 `4/4` · 웹검색 `4/4`), 이 F70 타깃에 100% on-policy로 맞춘 20,000-step 22개 카테고리 Mega-QAT 드래프터 `dflash2-nvfp4-ko.sakp` (`1.97 GiB`)를 한 세트로 제공합니다.
@@ -68,7 +69,18 @@ All tiers use the exact same `muse-glimmer-1.5-30b-hybnv4.sakp` + `dflash2-nvfp4
 
 ![SAKPUNG Muse-Glimmer Mixed-NVFP4A16-FP8 Architecture Detail](media/SAKPUNG-Muse-Detail.png)
 
-### 1. Exact 52-Layer Mixed Weight Layout (`16.87 GiB` Single `.sakp`)
+### 1. Exact 52-Layer Mixed Weight Layout & Effective BPW (`5.20 bpw` Overall / `4.66 bpw` Blocks · `16.87 GiB`)
+
+> **Higher precision than pure NVFP4 (`4.50 bpw`):** "Mixed" here means **up-precision mixed quantization** — upgrading sensitive attention & all K/V projections to **8-bit FP8 E4M3** and preserving embeddings/norms in **16-bit BF16**, never dropping below 4-bit.
+
+| Component | Format | Bits / Weight | Stored Size | Share |
+| :--- | :--- | :---: | :---: | :---: |
+| **Input Embeddings & RMS Norms** | Verbatim `BF16` | **`16.00 bpw`** | `2.50 GiB` | Untied text embed (`202,048 × 6,656`) |
+| **12 Sensitive Layers Attention (`Q/Gate/K/V/O`) + 40 Layers `K/V`** | `FP8 E4M3` | **`8.00 bpw`** | `~1.08 GiB` | `4.60%` of 52L linear weights |
+| **52L MLP (`Gate/Up/Down`) + 40L `Q/Gate/O` + Lean LM Head** | `NVFP4 E2M1` + FP8 block-16 scales | **`4.50 bpw`** | `~13.29 GiB` | `95.40%` of 52L linear weights + LM head |
+| **52-Layer Transformer Blocks Subtotal** | `Mixed NVFP4A16-FP8` | **`4.66 bpw`** | `13.66 GiB` | `25.16 B` block params (`+0.16 bpw` above pure NVFP4) |
+| **Full Text Container (`muse-glimmer-1.5-30b-hybnv4.sakp`)** | `SAKPUNG1` (`HybNV4`) | **`5.20 bpw`** | **`16.87 GiB`** | `27.85 B` untied text params (`100%` lossless W4A16 + BF16 KV) |
+| **Optional Vision Tower (`vision-vit-bf16.safetensors`)** | Verbatim `BF16` | **`16.00 bpw`** | `3.58 GiB` | `809` tensors, `0%` re-quantized (`0.000 MiB` GPU VRAM) |
 
 - **12 Sensitive Layers (`L0–L3`, `L12–L15`, `L48–L51`):** All 5 attention projections (`Q`, `Gate`, `K`, `V`, `O`) preserved in **FP8 E4M3**; MLP (`Gate/Up/Down`) packed in **NVFP4 E2M1**.
 - **40 Interior Layers (`L4–L11`, `L16–L47`):** Both **`K` and `V` projections preserved in FP8 E4M3** (protecting RoPE/NoPE KV fidelity across long context); `Q`, `Gate`, `O`, and MLP packed in **NVFP4 E2M1**.
