@@ -137,5 +137,17 @@
     "n14_peak_vram_mib_incl_desktop": 15587,
     "n14_boot_spike_mib": 0
   },
-  "hf_repo": "sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8"
+  "hf_repo": "sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8",
+  "bpw": {
+    "overall_text_effective_bpw": 5.2,
+    "transformer_52l_blocks_bpw": 4.66,
+    "pure_nvfp4_with_fp8_scales_bpw": 4.5,
+    "fp8_e4m3_projections_bpw": 8.0,
+    "bf16_embeddings_norms_bpw": 16.0,
+    "bf16_vision_tower_bpw": 16.0,
+    "text_params_untied": 27854100000,
+    "target_container_bytes": 18111278336,
+    "fp8_linear_param_share_pct": 4.6,
+    "nvfp4_linear_param_share_pct": 95.4
+  }
 }
