@@ -1,0 +1,82 @@
+{
+  "release": "v0.3.1",
+  "date": "2026-12-31",
+  "model": "sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8",
+  "effective_bpw": {
+    "overall_text": 5.2,
+    "blocks_52l": 4.66,
+    "pure_nvfp4_ref": 4.5
+  },
+  "precision": "100% Lossless HybNV4 W4A16 + BF16 KV (zero target quantization change)",
+  "compact5l_drafter": {
+    "file": "dflash2-nvfp4-ko-compact5l.sakp",
+    "bytes": 1203285700,
+    "tensors": 173,
+    "sha256": "1d28c85fa454b235003f854aa9623441c0e8d1c51a7aaa38d6ed458d4370f1e1",
+    "vram_saved_mib": 865.2,
+    "eval_r16_nvfp4": {
+      "gateA_ko": 3.4789,
+      "gateA_direct": 3.5706,
+      "gateB_mix": 4.2137,
+      "struct": 5.8047,
+      "code": 3.9296
+    }
+  },
+  "dma_v031_optimizations": [
+    "5L I=6,656 + conv NVFP4 compact drafter (-865.2 MiB VRAM)",
+    "down_proj 71.30 MiB micro-slab DMA (SAKPUNG_STREAM_DOWN_LAYERS, -285.2 MiB ping-pong VRAM & H2D/step)",
+    "CUDA Graph Zero-Stall Wrap-Around Inter-Step Prefetch (draft_ms 8.48->1.50 ms, 97.1% wire efficiency)"
+  ],
+  "measured_c1_k48_rtx5090_400w_pcie5x8_28_5gbs": {
+    "16gb_headless_D20": {
+      "peak_vram_gib": 15.05,
+      "steady_vram_gib": 15.05,
+      "h2d_mib_per_step": 1425.9,
+      "kv_global_tokens": 169472,
+      "T0_tok_s_x8": 62.17,
+      "T035_tok_s_x8": 50.83,
+      "verify_ms": 54.03,
+      "draft_ms": 1.5,
+      "step_ms": 55.69,
+      "acc_T0": 3.5833,
+      "speedup_vs_v030_T0_pct": 65.0,
+      "speedup_vs_v030_T035_pct": 57.1,
+      "pcie5_x16_scaled_T0_tok_s": "120-130",
+      "pcie5_x16_scaled_T035_tok_s": "100-106",
+      "sha16_T0": "464565f92a92983b",
+      "sha16_T035": "a081004c279fa377"
+    },
+    "16gb_desktop_D28": {
+      "peak_vram_gib": 14.49,
+      "steady_vram_gib": 14.49,
+      "h2d_mib_per_step": 1996.3,
+      "kv_global_tokens": 169472,
+      "T0_tok_s_x8": 45.64,
+      "T035_tok_s_x8": 37.5,
+      "verify_ms": 74.36,
+      "draft_ms": 1.49,
+      "step_ms": 76.01,
+      "acc_T0": 3.5833,
+      "speedup_vs_v030_T0_pct": 48.2,
+      "speedup_vs_v030_T035_pct": 41.5,
+      "pcie5_x16_scaled_T0_tok_s": "90-94",
+      "pcie5_x16_scaled_T035_tok_s": "75-79",
+      "sha16_T0": "464565f92a92983b",
+      "sha16_T035": "a081004c279fa377"
+    },
+    "12gb_N26": {
+      "peak_vram_gib": 11.2,
+      "steady_vram_gib": 11.2,
+      "h2d_mib_per_step": 5561.2,
+      "kv_global_tokens": 84736,
+      "T0_tok_s_x8": 16.69,
+      "verify_ms": 206.92,
+      "draft_ms": 1.53,
+      "step_ms": 208.62,
+      "acc_T0": 3.5833,
+      "speedup_vs_v030_T0_pct": 5.2,
+      "pcie5_x16_scaled_T0_tok_s": "33-34",
+      "sha16_T0": "464565f92a92983b"
+    }
+  }
+}
