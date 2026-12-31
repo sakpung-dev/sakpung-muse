@@ -1,13 +1,68 @@
 # SAKPUNG Muse v0.3.3 · 업데이트와 도구 연결
 
-## 기존 사용자가 업데이트하는 방법
+## 기존 설치를 그대로 패치하기
+
+**v0.3.1, v0.3.2, 먼저 받은 v0.3.3** 모두 같은 패치를 씁니다. 새 v0.3.3은 `/health`의 `bridge_build` 값이 `20270101.2`입니다. 폴더 이름은 바뀌지 않습니다. 모델 파일을 새로 받거나 GPU 종류를 직접 선택할 필요가 없습니다.
+
+1. **실제로 Muse를 실행하는 Windows PC**에서 현재 시작 명령과 모델 경로, 포트, 실행 옵션을 기록하세요. 사용 중인 요청이 끝나면 기존 서버를 정상 종료하세요. 이 서버로 대화하는 중이라면 독립적인 PowerShell 창에서 작업하세요.
+2. [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1)을 `sakpung_muse_http_server.py`와 `sakpung_muse_server.exe`가 있는 폴더에 저장하세요. [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/SHA256SUMS.txt)와 비교하고 스크립트 내용을 확인하세요.
+3. **그 폴더에서** PowerShell로 다음 명령을 실행하세요.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
+```
+
+4. `Patched` 또는 `Already current`를 확인한 뒤 **원래 시작 명령으로 재시작**하세요. 기본 주소를 사용한다면 새 PowerShell에서 다음 명령으로 검증하세요. 포트를 변경했다면 두 곳에 적용하세요.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8765/health |
+    Select-Object status, bridge_version, bridge_build, tool_loop_guard
+python smoke_muse.py --port 8765
+```
+
+정상 결과는 `ok`, `0.3.3`, `20270101.2`, `True`와 `SMOKE 6 / 6`입니다. 실행 중이던 앱이 구버전 대화를 자동으로 다시 시작하지는 않습니다. 멈췄던 작업은 새 요청으로 이어가세요.
+
+### 오프라인 패치와 복구
+
+- [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/sakpung-muse-v0.3.3-update.zip)을 검증한 뒤 풀고 `MuseUpdate` 폴더 안에서 아래 명령을 실행하세요. 실제 설치 경로를 입력하세요. 이 폴더 안의 `payload`를 그대로 두면 다운로드 없이 패치합니다.
+- 다운로드한 스크립트가 조직 정책이나 서명 요건으로 차단되면 정책을 유지하고 아래의 전체 ZIP 방식을 이용하세요.
+- 자체 수정한 런처는 유지됩니다. 추가 옵션을 직접 확인하세요. 다른 버전이나 수정된 서버 파일을 발견하면 덮어쓰지 않습니다. 패치 실패 시 자동 복구를 시도하고, 중단되면 같은 도구로 복구할 수 있습니다. 패치 후 수정한 파일은 자동으로 되돌리지 않습니다.
+
+```powershell
+# Preview only
+.\Update-Muse.ps1 -InstallDir "C:\Muse" -PlanOnly
+# Patch an idle, stopped installation
+.\Update-Muse.ps1 -InstallDir "C:\Muse"
+```
+
+되돌려야 한다면 서버를 중지하고 같은 업데이트 도구로 다음 명령을 실행한 뒤 원래 서버를 시작하세요. 백업은 설치 폴더 아래 `.muse-backups`에 남습니다.
+
+```powershell
+.\Update-Muse.ps1 -InstallDir "C:\Muse" -Rollback
+```
+
+### F70 정본과 드래프터 확인
+
+패치는 가중치를 변경하지 않습니다. **실제 `-ModelDir` 경로**를 확인하세요. 모델 이름이 같아도 다른 버전일 수 있습니다. 아래 명령은 서버를 실행하지 않고 디스크에 있는 본체와 드래프터를 읽어 공개 SHA-256과 비교합니다. 일반 API 점검과는 별도입니다.
+
+```powershell
+python smoke_muse.py --verify-weights "C:\Muse\models"
+```
+
+기본 본체는 F70 병합본입니다. 추가 LoRA가 비활성화되어도 병합된 튜닝은 포함됩니다. `MISMATCH`가 나오면 [공개 모델 체크섬](https://github.com/sakpung-dev/sakpung-muse/blob/main/MODEL-SHA256SUMS.txt), 실제 시작 경로와 심볼릭 링크를 확인하세요. 정본이 필요한 경우에만 다른 파일을 [모델 저장소](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8/tree/main)에서 새 위치로 받으세요. 사용자 정의 모델은 결과가 다를 수 있습니다.
+
+### Windows patch overview
+
+Download the [updater](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/Update-Muse.ps1) into the existing runtime folder. Verify it against the release checksums and review it. Stop the idle server and run the first PowerShell command above. Restart using the same environment and options. Verify the live build and run the six local checks. You can also extract the offline update ZIP and run the included script with `-InstallDir`. Use `-PlanOnly` to preview or `-Rollback` to restore the prior version with the server stopped. Custom launchers are retained. No GPU executable, weight, drafter, user settings or system execution policy is replaced. The optional `--verify-weights` command checks on-disk files only. Check the actual server's model path separately.
+
+## 새 폴더에 전체 런타임을 준비하는 방법
 
 이전 모델 폴더, 드래프터와 실행 옵션을 유지하세요. 새 ZIP은 **서버를 실행하는 Windows PC**에서 준비합니다. 코딩 앱이 실행되는 PC와 다를 수 있습니다. 저장소 복제만으로는 실행 중인 버전이 바뀌지 않습니다.
 
 1. 기존 시작 명령과 모델 폴더의 절대 경로를 기록합니다. 이미 서버가 실행 중이라면 기존 주소의 `/health`에서 모델과 사용 중인 요청을 확인하세요. 기존 v0.3.1에는 버전 필드가 없을 수 있습니다.
-2. [v0.3.3 릴리스](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.3)에서 GPU에 맞는 Windows ZIP을 받고 `SHA256SUMS.txt`와 대조해 새 폴더에 풉니다. RTX 50은 `sm120a`, 40은 `sm89`, 30은 `sm86`입니다. 대신 저장소의 [Get-MuseRuntime.ps1](https://github.com/sakpung-dev/sakpung-muse/blob/v0.3.3/Get-MuseRuntime.ps1)을 검토한 뒤 아래처럼 사용할 수도 있습니다.
+2. [v0.3.3 릴리스](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.3)에서 GPU에 맞는 Windows ZIP을 받고 `SHA256SUMS.txt`와 대조해 새 폴더에 풉니다. RTX 50은 `sm120a`, 40은 `sm89`, 30은 `sm86`입니다. 대신 저장소의 [Get-MuseRuntime.ps1](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseRuntime.ps1)을 검토한 뒤 아래처럼 사용할 수도 있습니다.
 3. 요청이 끝난 뒤 기존 서비스를 중지하고, 새 폴더의 같은 종류의 런처에 기존 `-ModelDir`과 옵션을 전달합니다. 모델 서버를 사용하는 대화에서 업데이트한다면 중단 뒤에도 재시작할 수 있는 독립적인 실행 수단이 있는지 확인하세요. 실패하면 새 서버를 중지하고 기존 시작 명령으로 복구할 수 있습니다.
-4. 실제로 접속하는 주소에서 다음 결과와 [한글 응답](https://github.com/sakpung-dev/sakpung-muse/blob/v0.3.3/README.md)을 확인하세요. 이전에 중단된 대화는 자동 재개되지 않습니다. 대상 PC를 지정해 새 메시지로 다시 요청하세요.
+4. 실제로 접속하는 주소에서 다음 결과와 [한글 응답](https://github.com/sakpung-dev/sakpung-muse/blob/main/README.md)을 확인하세요. 이전에 중단된 대화는 자동 재개되지 않습니다. 대상 PC를 지정해 새 메시지로 다시 요청하세요.
 
 ```powershell
 # Run on the target GPU host. Set the correct GPU index.
@@ -16,10 +71,10 @@
 
 # After starting the new server, in another PowerShell window
 $health = Invoke-RestMethod 'http://127.0.0.1:8765/health'
-$health | Select-Object status, model, bridge_version, tool_loop_guard, search_guidance, exa_web
+$health | Select-Object status, model, bridge_version, bridge_build, tool_loop_guard, search_guidance, exa_web
 ```
 
-기본값은 `ok`, `sakpung-muse-glimmer-1.5-30b`, `0.3.3`, `True`, `True`, `False`입니다. 기존 가중치가 있으면 다시 다운로드하지 마세요.
+기본값은 `ok`, `sakpung-muse-glimmer-1.5-30b`, `0.3.3`, `20270101.2`, `True`, `True`, `False`입니다. 기존 가중치가 있으면 다시 다운로드하지 마세요.
 
 ### 설치 직후 한 번에 확인하기
 
@@ -33,12 +88,22 @@ python smoke_muse.py --port 8765
 
 The optional `smoke_muse.py` check targets the default local, unauthenticated server only. It contacts loopback, uses a new receipt for each API and never executes model-supplied code. No Internet search is performed. Run it when idle and review each failure before using the installation.
 
+## 설치 후 꼭 확인할 동작
+
+- **검색** · 검색할 수 있는지 물어보는 것과 실제 검색을 요청하는 것은 다릅니다. 웹 검색 도구나 브라우저 제어 도구를 대화 앱이 모델에 제공해야 합니다. PC에 기본 브라우저가 설치되어 있어도 모델이 탭을 읽을 수 있다는 뜻은 아닙니다. 검색 결과가 비었거나 권한이 거절되면 조회가 완료됐다고 간주하지 마세요.
+- **파일 작업** · 읽기와 쓰기 도구를 함께 제공하는 앱에서 파일을 지정해 수정하거나 여러 파일의 내용을 합치는 일반적인 요청은 먼저 원본을 읽도록 유도합니다. 앱이 실제로 저장했는지 파일 내용과 변경 내역을 확인하세요.
+- **한국어** · Windows PowerShell 5.1에서 직접 JSON을 보낼 때는 아래 예시처럼 UTF-8 바이트와 `charset=utf-8`을 함께 사용하세요. 전송 전에 물음표로 바뀐 글자는 서버에서 되살릴 수 없습니다.
+
 ## Tool-call recovery in v0.3.3
 
 - The bridge checks the last 96 messages of the current turn for a repeated suffix of one to four complete tool rounds. Calls must have matching IDs and equal arguments and outputs. The order of parallel results does not matter. Shell transport timeouts do not distinguish otherwise identical commands. A new user turn resets the check.
 - After two identical rounds it keeps the latest copy in the temporary model prompt, asks for a different action and filters a further matching call. A useful sibling call can still proceed. Recognized wait tools, explicit polling prompts and forced tool choices are exempt from this loop check. It does not run commands, grant permissions, alter stored chat history or maintain a cross-user cache.
 - The bridge also checks declared function names, required fields and basic argument types. It can resolve a doubled tool name when only the short form was declared. These checks do not implement full JSON Schema validation. The host remains responsible for validation and authorization.
-- Some operational responses come directly from the bridge. Examples include recognized search capability questions, cancelled calls and a request to identify the correct PC for a Muse upgrade. A recognized busy Muse health response or a failed checksum can stop the upgrade flow. Always check the actual host and release before changing a service.
+- For short capability questions the server can explain available tools without a lookup. An explicit request for a direct answer without tools can disable automatic calls for that request. After a recognized failed lookup for a single named file, the bridge can restrict follow-up to that name or a local listing. Requests for alternative names and multi-file workflows are handled separately.
+- Some operational responses come directly from the bridge. Examples include recognized search capability questions, recognized OpenCode permission denials, cancelled calls and a request to identify the correct PC for a Muse upgrade. A recognized busy Muse health response or a failed checksum can stop the upgrade flow. Always check the actual host and release before changing a service.
+- If the user asks for a similar filename and the host provides supported directory and file readers, the bridge can request a listing first. It prefers the exact name and checks simple, one-name-per-line listings before allowing a follow-up read. It cannot interpret every listing format. If a path is unclear, provide the exact one.
+- For a short request to read or compare multiple bare filenames, supported automatic readers can be limited to the supplied names for the first step. Readers declaring an absolute-path requirement keep their native path handling. Use explicit paths for files outside the current directory. Permission prompts and actual file access stay with the client.
+- For some explicit edits or combinations of named files, the bridge restricts the initial automatic choices to read-only tools when both readers and writers are available. It can suppress an unconfirmed completion claim. This heuristic does not validate file contents or guarantee that the host saved a change. Review the diff. Mixed tasks and tools with different names may follow a different path.
 - The bridge cannot see history a client omits. Changed commands, truncated history, hidden permissions and longer cycles can escape detection. Leave the client's own approval and loop limits enabled. To opt out of the general guard, set `$env:SAKPUNG_TOOL_LOOP_GUARD = '0'` before launch. The search-specific switch below is separate.
 
 ## 처음 사용하는 경우

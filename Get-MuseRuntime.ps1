@@ -28,9 +28,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $version = '0.3.3'
 $digests = @{
-    'sm120a' = '122ebaf9755b835ded73c9e437d414027744dfe1fb621d518079078580dc5672'
-    'sm89'   = 'b0c351e29bfdb1c54ec28d03fa589e256979913ea9e536974c30949a80d29b3a'
-    'sm86'   = 'd850dae759e4a88ccfbc4d95c3e089a7d9942725b762238eb518a59d34c8784c'
+    'sm120a' = '7308b864f72ab4c1fbf67c84711cacdd720c73f5fce1e9183207fae55150f9b0'
+    'sm89'   = '5f3263911cffed2ff0e90c6a48259c01f316387b7e7f29aef509d90e297c53b8'
+    'sm86'   = '506883958cbe143edfe54ea726e8f3056c6cfc31bc29ef058a7a622e7bf11e4f'
 }
 $gpu = $null
 $launcher = $null

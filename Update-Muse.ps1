@@ -1,0 +1,291 @@
+﻿#Requires -Version 5.1
+<#
+.SYNOPSIS
+Update an existing Windows SAKPUNG Muse installation to v0.3.3.
+.DESCRIPTION
+Stop the server, keep its launch options, then run this file in the runtime
+folder, or specify -InstallDir. No elevation, GPU allocation, process changes,
+model downloads or settings changes. The optional download contains only the
+patch. Its files are checked against SHA-256 digests pinned in this script.
+For offline operation extract the update ZIP and run its copy of this script.
+.EXAMPLE
+.\Update-Muse.ps1 -PlanOnly
+.EXAMPLE
+.\Update-Muse.ps1 -InstallDir C:\Muse
+.EXAMPLE
+.\Update-Muse.ps1 -InstallDir C:\Muse -Rollback
+#>
+[CmdletBinding()]
+param(
+    [string] $InstallDir,
+    [switch] $PlanOnly,
+    [switch] $Rollback
+)
+$ErrorActionPreference = 'Stop'
+$release = 'v0.3.3'
+$build = '20270101.2'
+$sourceUrl = 'https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.3/sakpung-muse-v0.3.3-update.zip'
+$bridge = 'sakpung_muse_http_server.py'
+$exe = 'sakpung_muse_server.exe'
+# Keys are the official worker hashes. Each profile permits only exact file names
+# and known old hashes. Unknown files and custom launchers are never replaced.
+$builds = @{
+    '1717d77a4d72cdd8ff7afc20f0a7809d54675b0b1bab7ce344d79970bfabac77' = @{
+        Arch='sm120a'; Dma='f239a8dcc4258bedbd8dd80f01f63196a0b3891edee44dce54984025f897260f'; Files=@{
+            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
+            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96')}
+            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1')}
+            'start_12gb_c1.ps1' = @{Entry='sm120a/start_12gb_c1.ps1'; Hash='c6bd0dcaecb71b93284ef9da9eea3e0c74611dbd880ed54daaa9e6e35fc3c2f3'; From=@('0c83e0d3b69ade9812195a5d60a7749345e5840f0e78132ff7efc1d1188f7382','395195e62b61cf1965adbcabefffef2abd4aa4f7a75c2622bfcdc107e621ccd0','c6bd0dcaecb71b93284ef9da9eea3e0c74611dbd880ed54daaa9e6e35fc3c2f3')}
+            'start_16gb_c1.ps1' = @{Entry='sm120a/start_16gb_c1.ps1'; Hash='69b19171d004911457a24a8cb0bb494ef861e15bdff64e34d5aa252b00f6df09'; From=@('144f65e9f713f523a9a1520f97d95f6b7e4ff739f76b8357702269f69ab88051','69b19171d004911457a24a8cb0bb494ef861e15bdff64e34d5aa252b00f6df09','fae73f5830c1671bc0886b3aa4ad4071517c8f0873c5694397ea20e05e89fc70')}
+            'start_5090.ps1' = @{Entry='sm120a/start_5090.ps1'; Hash='a78df60793110b072bb1aef106638e10990ca0147ec15f686b0acbae785ca33b'; From=@('5c3e490764d331d90484166cef51196b2e21e4114f8e142f5e7ad44bcf559295','a78df60793110b072bb1aef106638e10990ca0147ec15f686b0acbae785ca33b','d364907cdd922520d90799977596df79d1cfe398843e9711cda70c58e62e1f88')}
+            'test_search.py' = @{Entry='shared/test_search.py'; Hash='24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742'; From=@('-','24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742')}
+            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5')}
+        }
+    }
+    '069ccce78819a125acfc10ecaf3fc3582ef05c8784bd26e124c4d9506d679ac6' = @{
+        Arch='sm89'; Dma='05c182d826784875a57f18ac75aeadb324498fac5efedf5fb0ab3957b59680a2'; Files=@{
+            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
+            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96')}
+            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1')}
+            'start_12gb_c1.ps1' = @{Entry='sm89/start_12gb_c1.ps1'; Hash='02220f166570e89f594dcc4b5e9933927eadcf5df0e6c746d421deefc4aa564e'; From=@('02220f166570e89f594dcc4b5e9933927eadcf5df0e6c746d421deefc4aa564e','1f4c635300a45f976d2353770e705bec64a4e6c1c1444e96215e44184a42ad8c','61ce787dbf799bad726cb6b989f234ad1106575be8c9ac6d7402622e75f59ffe')}
+            'start_16gb_c1.ps1' = @{Entry='sm89/start_16gb_c1.ps1'; Hash='bb9a2413ef802194f37f5ad6c23d591ab407242ce09d0db493ea0da217c4e256'; From=@('07043774acef36f080058327847df66fb371ec605bf3e194011fe4e2378278ab','075690a533dbb1ea37f184069edd1e4ee1db82a3c96d5540584803742d3af162','bb9a2413ef802194f37f5ad6c23d591ab407242ce09d0db493ea0da217c4e256')}
+            'start_4090.ps1' = @{Entry='sm89/start_4090.ps1'; Hash='f1ead0e876bfca23fc44eff894a43431207c7e8321ea73cb8e17ab86cc614ae5'; From=@('b9c5638bacc80c831953179aae550527433127f4bf416fcb374b4f48dd5fbccb','cec37752ea3fa3dad7f1665a7b5d31216456001566717a964e08ea7079ba39cc','f1ead0e876bfca23fc44eff894a43431207c7e8321ea73cb8e17ab86cc614ae5')}
+            'test_search.py' = @{Entry='shared/test_search.py'; Hash='24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742'; From=@('-','24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742')}
+            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5')}
+        }
+    }
+    'f5f8344605794f7667869c2980e5bcaddac7ddbb6abfacbe1679f5bcba5ba882' = @{
+        Arch='sm86'; Dma='c9cb782d5c849898675bb73f8e80926c7515911b1b2eecd8c1aeb4e7a0da3f80'; Files=@{
+            'WEB_SEARCH.md' = @{Entry='shared/WEB_SEARCH.md'; Hash='6db8631425501aecdad55d38609c6383d152ade72caca96124c7efb8b8e17611'; From=@('-','020060a6417ba80697260c9a4787ae25f482e006ce8aaf1ab738a1355922fbac','ee84d8aa12bb583ef8fe87028b7391a87c4105a01113934f2dc5d04249166dbf')}
+            'sakpung_muse_http_server.py' = @{Entry='shared/sakpung_muse_http_server.py'; Hash='f2ce61e03583623f8dcecd1b7e7fe013d1f3edb464efd243f47de7077e61fdb4'; From=@('8ea03c8bc49ea146da4c4f3ef611a5249244678263c265cb21eff0d0d06fe0dd','c218793bb642fc089031f7a2f4b65ecdb6fcf8c31f6d0b7f7ebc74cd6a8ac326','c450eb73dc73424b2b0d39ab71678acf286781289ebb4f11e0f7f50f1edd7b96')}
+            'smoke_muse.py' = @{Entry='shared/smoke_muse.py'; Hash='f67448d58303828404d474a2600d648408abed92ac2309cc5570e0d83a0fff56'; From=@('-','afd9858ff1f785c6b54a682c8f7a8beb7cf1bd5833763c8aad4a522652dae5b1')}
+            'start_12gb_c1.ps1' = @{Entry='sm86/start_12gb_c1.ps1'; Hash='3c3c8f1c54b1fcafa609d97547b9e75d092bad4d12b9ead41c9a2f812b999c23'; From=@('3c3c8f1c54b1fcafa609d97547b9e75d092bad4d12b9ead41c9a2f812b999c23','4c7418dae1aee3be78f5ef54547336457fd673a6e05e3651f253aa2e6dc5d5a2','e1b4fdad60c99c32e8ac9f48d480ca556865d5ee1cb466a91ba630fda754a461')}
+            'start_3090.ps1' = @{Entry='sm86/start_3090.ps1'; Hash='54fdc1cfaf7aea7bc88879ab73452e5a1fbb6706a19d274b56fa1cd31bad81a6'; From=@('54fdc1cfaf7aea7bc88879ab73452e5a1fbb6706a19d274b56fa1cd31bad81a6','852794de91e4a965cd6ab28770fb5ab9c66d78b452114a4914bc4d4d51c15d91','9fe3d5451f4858423b79f61315edade987ca01b9082c48194136d72435e1db30')}
+            'test_search.py' = @{Entry='shared/test_search.py'; Hash='24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742'; From=@('-','24d37bfdef2abdf914653b92d2637a452c33b83220a9ca44d68c1acafa7b8742')}
+            'test_tool_loop.py' = @{Entry='shared/test_tool_loop.py'; Hash='53f14e282810942b505afef9c2e81b387f3d5325e6283907e5436aa3f15019ad'; From=@('-','027f88c4b4cb64aa60d10148ee9757ce9dd4c6a2cd5cf1e92008461742c225c5')}
+        }
+    }
+}
+
+function Assert-MuseRegularPath([string]$FilePath) {
+    if (Test-Path -LiteralPath $FilePath) {
+        $item = Get-Item -LiteralPath $FilePath -Force
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "Linked paths cannot be patched in place. Check $FilePath"
+        }
+    }
+}
+function Get-MuseDigest([string]$FilePath) {
+    if (-not (Test-Path -LiteralPath $FilePath)) { return '-' }
+    Assert-MuseRegularPath $FilePath
+    if (-not [IO.File]::Exists($FilePath)) { throw "Expected a file at $FilePath" }
+    return (Get-FileHash -LiteralPath $FilePath -Algorithm SHA256).Hash.ToLowerInvariant()
+}
+function Confirm-MuseStopped {
+    $query = "Name='sakpung_muse_server.exe' OR Name='sakpung_muse_server_dma.exe' OR Name='python.exe' OR Name='pythonw.exe'"
+    foreach ($p in Get-CimInstance -ClassName Win32_Process -Filter $query -Property Name,ExecutablePath,CommandLine) {
+        if ($p.Name -like 'sakpung_muse_server*.exe') {
+            if (-not $p.ExecutablePath -or [IO.Path]::GetDirectoryName($p.ExecutablePath) -eq $root) {
+                throw "Stop the Muse server first, then run the same command again. No process was stopped."
+            }
+        } elseif ($p.CommandLine -and $p.CommandLine.Replace('/','\').IndexOf((Join-Path $root $bridge), [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            throw 'Stop this Muse Python bridge before patching. No process was stopped.'
+        }
+    }
+}
+function Get-MusePatchFiles($Changes) {
+    $payload = Join-Path $PSScriptRoot 'payload'
+    $archive = $null
+    $result = @{}
+    try {
+        if (-not (Test-Path -LiteralPath $payload -PathType Container)) {
+            Add-Type -AssemblyName System.IO.Compression
+            $ProgressPreference = 'SilentlyContinue'
+            $response = Invoke-WebRequest -UseBasicParsing -Uri $sourceUrl -TimeoutSec 75
+            $archive = [IO.Compression.ZipArchive]::new($response.RawContentStream, [IO.Compression.ZipArchiveMode]::Read)
+        }
+        foreach ($change in $Changes) {
+            $name = $change.Name
+            $rel = $profileFiles[$name].Entry
+            if ($null -eq $archive) {
+                $file = Join-Path $payload $rel
+                Assert-MuseRegularPath $file
+                $bytes = [IO.File]::ReadAllBytes($file)
+            } else {
+                $member = $archive.GetEntry("MuseUpdate/payload/$rel")
+                if (-not $member -or $member.Length -gt 1048576) { throw "Invalid patch member $name" }
+                $inputStream = $member.Open()
+                $destStream = [IO.MemoryStream]::new()
+                try {
+                    $inputStream.CopyTo($destStream)
+                    $bytes = $destStream.ToArray()
+                } finally {
+                    $inputStream.Dispose()
+                    $destStream.Dispose()
+                }
+            }
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try { $digest = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','') }
+            finally { $sha.Dispose() }
+            if ($digest -ne $change.After) { throw "Patch checksum mismatch for $name. Nothing was installed." }
+            $result[$name] = $bytes
+        }
+        return $result
+    } finally {
+        if ($archive) { $archive.Dispose() }
+    }
+}
+
+function Restore-MuseSnapshot([string]$Folder, [switch]$Preview) {
+    Assert-MuseRegularPath $Folder
+    $record = Join-Path $Folder 'changes.json'
+    Assert-MuseRegularPath $record
+    $data = [IO.File]::ReadAllText($record) | ConvertFrom-Json
+    if ($data.Worker -ne $workerHash -or $data.InstallDir -ne $root -or $data.Build -ne $build) {
+        throw 'Backup belongs to a different runtime or patch.'
+    }
+    $restore = @()
+    $seen = @{}
+    foreach ($c in $data.Changes) {
+        $n = $c.Name
+        if ($n -isnot [string] -or -not $profileFiles.ContainsKey($n) -or $seen.ContainsKey($n)) {
+            throw 'Backup contains an unexpected entry.'
+        }
+        $seen[$n] = $true
+        $spec = $profileFiles[$n]
+        if ($c.After -isnot [string] -or $c.Before -isnot [string] -or $c.After -ne $spec.Hash -or $spec.From -notcontains $c.Before) {
+            throw "Backup metadata mismatch for $n"
+        }
+        $current = Get-MuseDigest (Join-Path $root $n)
+        if ($current -eq $c.Before) { continue }
+        if ($current -ne $c.After) { throw "File changed after patch. Keeping your copy of $n." }
+        if ($c.Before -ne '-' -and (Get-MuseDigest (Join-Path $Folder $n)) -ne $c.Before) {
+            throw "Backup checksum mismatch for $n"
+        }
+        $restore += $c
+    }
+    if ($Preview) {
+        return [pscustomobject]@{Status='Rollback planned';Runtime=$root;Files=$restore.Count;Backup=$Folder}
+    }
+    foreach ($c in $restore) {
+        $n = $c.Name
+        $file = Join-Path $root $n
+        if ((Get-MuseDigest $file) -ne $c.After) { throw "File changed during rollback. Keeping $n." }
+        $saved = Join-Path $Folder ('u-' + [IO.Path]::GetRandomFileName())
+        if ($c.Before -eq '-') {
+            [IO.File]::Move($file, $saved)
+        } else {
+            $tempFile = Join-Path $Folder ('r-' + [IO.Path]::GetRandomFileName())
+            [IO.File]::Copy((Join-Path $Folder $n), $tempFile)
+            [IO.File]::Replace($tempFile, $file, $saved)
+        }
+        if ((Get-MuseDigest $file) -ne $c.Before) { throw "Restore verification failed for $n" }
+    }
+    [IO.File]::WriteAllText((Join-Path $Folder 'restored.txt'), $build)
+    return [pscustomobject]@{Status='Restored';Runtime=$root;Files=$restore.Count;Backup=$Folder}
+}
+
+if (!$InstallDir) {
+    $candidates = @($PSScriptRoot, (Get-Location).Path)
+    if ((Split-Path -Leaf $PSScriptRoot) -eq 'MuseUpdate') { $candidates += Split-Path -Parent $PSScriptRoot }
+    $hits = @($candidates | Sort-Object -Unique | Where-Object {
+        [IO.File]::Exists((Join-Path $_ $exe)) -and [IO.File]::Exists((Join-Path $_ $bridge))
+    })
+    if ($hits.Count -ne 1) { throw 'Specify -InstallDir with the runtime folder containing sakpung_muse_http_server.py and sakpung_muse_server.exe.' }
+    $InstallDir = $hits[0]
+}
+$root = (Get-Item -LiteralPath $InstallDir -Force).FullName
+Assert-MuseRegularPath $root
+$workerHash = Get-MuseDigest (Join-Path $root $exe)
+if (-not $builds.ContainsKey($workerHash)) {
+    throw 'Unrecognized GPU runtime. Use the full Windows archive in a new folder and reuse your model directory.'
+}
+$info = $builds[$workerHash]
+$profileFiles = $info.Files
+if ((Get-MuseDigest (Join-Path $root 'sakpung_muse_server_dma.exe')) -ne $info.Dma) {
+    throw 'Mixed or incomplete GPU runtime. Use the full archive in a new folder.'
+}
+$backups = Join-Path $root '.muse-backups'
+Assert-MuseRegularPath $backups
+$lock = $null
+try {
+    if (-not $PlanOnly) {
+        $lockPath = Join-Path $root '.muse-update.lock'
+        $lock = [IO.FileStream]::new($lockPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::ReadWrite,
+                                    [IO.FileShare]::None, 4096, [IO.FileOptions]::DeleteOnClose)
+    }
+    $history = @()
+    if (Test-Path -LiteralPath $backups -PathType Container) {
+        $history = @(Get-ChildItem -LiteralPath $backups -Directory -Filter 'v033-*' | Where-Object {
+            [IO.File]::Exists((Join-Path $_.FullName 'changes.json')) -and -not [IO.File]::Exists((Join-Path $_.FullName 'restored.txt'))
+        } | Sort-Object Name -Descending)
+    }
+    if ($Rollback) {
+        if (!$history.Count) { throw 'There is no pending or applied patch to roll back.' }
+        if (-not $PlanOnly) { Confirm-MuseStopped }
+        Restore-MuseSnapshot $history[0].FullName -Preview:$PlanOnly
+        return
+    }
+    if ($history.Count -gt 0 -and -not [IO.File]::Exists((Join-Path $history[0].FullName 'applied.txt'))) {
+        throw 'An earlier patch was interrupted. Run this same script with -Rollback first.'
+    }
+    $changes = @()
+    foreach ($n in ($profileFiles.Keys | Sort-Object)) {
+        $spec = $profileFiles[$n]
+        $hash = Get-MuseDigest (Join-Path $root $n)
+        if ($hash -eq $spec.Hash) { continue }
+        if ($spec.From -notcontains $hash) {
+            if ($n -like 'start_*.ps1' -and $hash -ne '-') {
+                Write-Warning "Preserving custom launcher $n. Check its options before restarting."
+                continue
+            }
+            throw "Unrecognized or modified file $n. Kept your files intact. Use the full Windows ZIP side by side."
+        }
+        $changes += [pscustomobject]@{Name=$n;Before=$hash;After=$spec.Hash}
+    }
+    $report = [ordered]@{Runtime=$root;Architecture=$info.Arch;Version=$release;Build=$build;Files=$changes.Count;Status='Planned'}
+    if (!$changes.Count) { $report.Status='Already current' }
+    if ($PlanOnly -or !$changes.Count) { return [pscustomobject]$report }
+    Confirm-MuseStopped
+    $patch = Get-MusePatchFiles $changes
+    $folder = Join-Path $backups ('v033-' + (Get-Date -Format 'yyyyMMddHHmmssfff') + '-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+    if ($folder.Length + 39 -gt 259) { throw 'This installation path is too long for a safe Windows PowerShell rollback. Use a shorter local path.' }
+    [void][IO.Directory]::CreateDirectory($folder)
+    foreach ($c in $changes) {
+        $file = Join-Path $root $c.Name
+        if ((Get-MuseDigest $file) -ne $c.Before) { throw "File changed during preparation. Kept $file." }
+        if ($c.Before -ne '-') {
+            $backupFile = Join-Path $folder $c.Name
+            [IO.File]::Copy($file, $backupFile)
+            if ((Get-MuseDigest $backupFile) -ne $c.Before) { throw "Backup failed for $file" }
+        }
+        $staged = Join-Path $folder ($c.Name + '.new')
+        [IO.File]::WriteAllBytes($staged, $patch[$c.Name])
+        if ((Get-MuseDigest $staged) -ne $c.After) { throw "Staging failed for $file" }
+    }
+    Confirm-MuseStopped
+    $meta = [ordered]@{Build=$build;Worker=$workerHash;InstallDir=$root;Changes=$changes}
+    [IO.File]::WriteAllText((Join-Path $folder 'changes.json'), ($meta | ConvertTo-Json -Depth 5))
+    try {
+        foreach ($c in $changes) {
+            $file = Join-Path $root $c.Name
+            $staged = Join-Path $folder ($c.Name + '.new')
+            if ((Get-MuseDigest $file) -ne $c.Before) { throw "Another program changed $file." }
+            if ($c.Before -eq '-') { [IO.File]::Move($staged, $file) }
+            else { [IO.File]::Replace($staged, $file, (Join-Path $folder ($c.Name + '.original'))) }
+            if ((Get-MuseDigest $file) -ne $c.After) { throw "Verification failed for $file." }
+        }
+        [IO.File]::WriteAllText((Join-Path $folder 'applied.txt'), $build)
+    } catch {
+        $failure = $_.Exception.Message
+        $null = Restore-MuseSnapshot $folder
+        throw "Patch failed and was rolled back. $failure"
+    }
+    $report.Status='Patched'
+    $report.Backup=$folder
+    [pscustomobject]$report
+    Write-Host 'Restart with your previous command and settings. Check /health for bridge_build 20270101.2.'
+    Write-Host 'With the default local server, run python smoke_muse.py --port 8765. Use -Rollback with the server stopped to undo.'
+} finally {
+    if ($null -ne $lock) { $lock.Dispose() }
+}
