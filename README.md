@@ -2,16 +2,23 @@
 
 # SAKPUNG (삭풍 朔風) — Muse-Glimmer 1.5 30B Mixed-NVFP4A16-FP8 (`v0.3.1`)
 
-**Single-GPU Windows x64 CUDA Runtime for Muse-Glimmer 1.5 30B Dense (`Mixed NVFP4A16-FP8` · `5.20 bpw` Overall / `4.66 bpw` Blocks)**
-**100% Lossless W4A16 Activations · 100% Lossless BF16 KV Cache · `12 GB → 32 GB` Single-GPU Coverage**
+### **`5.20 bpw` Overall / `4.66 bpw` Blocks · `Mixed NVFP4A16-FP8` (혼합 양자화)**
+**Up-Precision Mixed (Above Pure NVFP4 `4.50 bpw` · Never `2–3 bpw`) · 100% Lossless `W4A16` Activations · 100% Lossless `BF16` KV Cache · `12 GB → 32 GB` Single-GPU**
 
-[![Precision: 5.20 bpw](https://img.shields.io/badge/Precision-5.20%20bpw%20(4.66%20blocks)-34d399?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
+[![Mixed Precision: 5.20 bpw / 4.66 Blocks](https://img.shields.io/badge/Mixed%20Precision-5.20%20bpw%20Overall%20%7C%204.66%20bpw%20Blocks-10b981?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
+[![Quant: Mixed FP8+NVFP4+BF16](https://img.shields.io/badge/Quant-Mixed%20FP8%20%2B%20NVFP4%20%2B%20BF16%20(Up--Precision)-14b8a6?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
+[![Release: v0.3.1](https://img.shields.io/badge/Release-v0.3.1-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.1)
+[![Hugging Face](https://img.shields.io/badge/Weights-5.20%20bpw%20Mixed--NVFP4A16--FP8-fbbf24?style=flat-square)](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-38bdf8?style=flat-square)](LICENSE)
-[![Release: v0.3.0](https://img.shields.io/badge/Release-v0.3.1-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.1)
-[![Hugging Face](https://img.shields.io/badge/Weights-Mixed--NVFP4A16--FP8-fbbf24?style=flat-square)](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)
 [![Website](https://img.shields.io/badge/Web-sakpung.com-a78bfa?style=flat-square)](https://sakpung.com)
 
 </div>
+
+> [!IMPORTANT]
+> **`5.20 bpw` Overall / `4.66 bpw` Blocks — Up-Precision Mixed (혼합 양자화) on Every Tier (`12 GB → 32 GB`)**
+> - **Not a `2–3 bpw` low-bit shrink:** "Mixed" here means **up-precision mixed quantization** — strictly **higher precision than pure NVFP4 (`4.50 bpw`)**, never dropping a single layer below 4-bit.
+> - **Exact precision split:** Sensitive 12 layers attention (`Q/Gate/K/V/O`) + all 40 interior layers `K/V` in **`8-bit FP8 E4M3`** · 52L MLP in **`4.5-bit NVFP4+scale`** · embeddings/norms/KV cache in verbatim **`16-bit BF16`** (`16.87 GiB` single `.sakp`).
+> - **Zero down-quantization on `16 GB` & `12 GB`:** Every GPU from `12 GB` to `32 GB` runs this **exact same `5.20 bpw` (`4.66 bpw` blocks) Mixed model** with **100% lossless `W4A16` activations** and **100% lossless `BF16` KV cache**.
 
 ---
 
@@ -50,9 +57,9 @@ Every NVIDIA architecture receives a dedicated zero-spill Windows x64 binary (`s
 
 ---
 
-## Full VRAM Tier Lineup (`12 GB → 32 GB`)
+## Full VRAM Tier Lineup (`12 GB → 32 GB` · Same `5.20 bpw` / `4.66 bpw` Blocks Mixed Model)
 
-All tiers use the exact same `muse-glimmer-1.5-30b-hybnv4.sakp` + `dflash2-nvfp4-ko.sakp` with **100% lossless W4A16 activations** and **100% lossless BF16 KV cache**:
+All tiers run the **exact same `5.20 bpw` (`4.66 bpw` blocks) `Mixed NVFP4A16-FP8`** target (`muse-glimmer-1.5-30b-hybnv4.sakp`, zero down-quantization) with **100% lossless W4A16 activations** and **100% lossless BF16 KV cache** (`dflash2-nvfp4-ko.sakp` on 24/32 GB · `dflash2-nvfp4-ko-compact5l.sakp` on 16/12 GB):
 
 | VRAM Tier | Example GPUs | Launcher & Profile | Peak VRAM (Boot Spike) | Lossless BF16 KV | **`c=1` Speed (`tok/s`)** | Status |
 | :---: | :--- | :--- | :---: | :---: | :--- | :--- |
@@ -137,9 +144,9 @@ Pass `-NoVision` to any launcher to skip Vision loading even if the file is pres
 - **Python:** `3.10+` with **`transformers>=5.0.0`** and **`jinja2>=3.1.0`** (`pip install -r requirements.txt`)
 - **Disk Space:** `~21 GB` text-only (`~25 GB` with Zero-VRAM Vision)
 
-### 1. Download the Matching `v0.3.0` Release Archive
+### 1. Download the Matching `v0.3.1` Release Archive
 
-Download from [Releases `v0.3.0`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.1) and extract:
+Download from [Releases `v0.3.1`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.1) and extract:
 - **RTX 5090 / 5080 / 5070 Ti / 5070 (`sm_120a`):** `sakpung-muse-v0.3.1-win64-sm120a.zip`
 - **RTX 4090 / 4080 / 4070 Ti / 4060 Ti / 4070 (`sm_89`):** `sakpung-muse-v0.3.1-win64-sm89.zip`
 - **RTX 3090 / 3080 Ti / 3080 12G / 3060 12G (`sm_86`):** `sakpung-muse-v0.3.1-win64-sm86.zip`
@@ -170,12 +177,12 @@ hf download sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8 vision-vit-bf16.safe
 .\start_4090.ps1 -ModelDir .\models
 .\start_3090.ps1 -ModelDir .\models
 
-# 16 GB GPUs (RTX 5080 / 5070 Ti / 4080 / 4070 Ti · desktop-safe default N=15, k=48):
+# 16 GB GPUs (RTX 5080 / 5070 Ti / 4080 / 4070 Ti · v0.3.1 compact5l desktop-safe default D=28, k=48):
 .\start_16gb_c1.ps1 -ModelDir .\models
-# Headless 0-MiB 16 GB GPU (max speed N=12):
-.\start_16gb_c1.ps1 -ModelDir .\models -StreamLayers 12 -ReserveMb 2200
+# Headless 0-MiB 16 GB GPU (v0.3.1 max speed D=20 · +65%):
+.\start_16gb_c1.ps1 -ModelDir .\models -StreamDownLayers 20 -ReserveMb 2200
 
-# 12 GB GPUs (RTX 5070 / 4070 / 3060 12G · desktop-safe default N=32, k=48; pass -StreamLayers 30 if headless):
+# 12 GB GPUs (RTX 5070 / 4070 / 3060 12G · v0.3.1 compact5l desktop-safe default N=28, k=48; pass -StreamLayers 26 -ReserveMb 2200 if headless):
 .\start_12gb_c1.ps1 -ModelDir .\models
 ```
 
