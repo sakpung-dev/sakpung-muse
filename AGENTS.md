@@ -1,25 +1,20 @@
-# SAKPUNG Muse · installation and upgrade guide for coding agents
+# SAKPUNG Muse · Windows 설치와 업데이트
 
-## 설치·업데이트를 요청받은 경우
+## 링크와 “업데이트해 줘”를 받았다면
 
-이 저장소의 Windows 런타임은 **[GitHub Releases](https://github.com/sakpung-dev/sakpung-muse/releases/latest)** 에 있습니다. 저장소를 복제하는 것만으로는 실행 파일이 설치되지 않습니다. 모델 파일은 [Hugging Face](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)에서 받습니다. 기존 사용자는 모델을 다시 받지 않아도 됩니다.
+**Update / upgrade / patch / 업데이트 / 업뎃 / 패치** → [UPDATE.md](https://raw.githubusercontent.com/sakpung-dev/sakpung-muse/main/UPDATE.md)와 [muse-update.json](https://raw.githubusercontent.com/sakpung-dev/sakpung-muse/main/muse-update.json)을 먼저 읽고, 대상 확인부터 적용·검증까지 진행하세요. 기존 설치를 찾지 못했다는 이유로 새 설치를 시작하지 마세요.
 
-1. 먼저 **실제로 Muse를 실행할 Windows PC**를 확인하세요. 대화 앱, 코딩 도구와 GPU 서버가 다른 컴퓨터일 수 있습니다. 대상이 불명확하면 어느 PC인지 물어보세요. 다른 프로젝트, 임시 실험 폴더, Q4 브리지를 수정하지 마세요.
-2. 업데이트라면 설정된 주소의 `/health`에서 모델과 버전을 확인하고 실제 시작 명령, 포트, 모델 폴더와 옵션을 기록하세요. 구버전에서는 `bridge_version`이 없을 수 있습니다. 폴더 이름만으로 버전을 판단하지 마세요.
-   - 기존 공식 v0.3.1부터 v0.3.4까지 또는 v0.3.5 초기 빌드(`20270101.8`)라면 [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1?build=20270101.9)을 새로 받아 같은 빌드의 릴리스 체크섬으로 검증하고 실제 폴더에 `-InstallDir`와 `-PlanOnly`를 사용하세요. 유휴 확인과 재기동 준비 후 서버를 정상 종료하고 `-PlanOnly`만 빼서 적용하세요. 기존 명령으로 재시작하고 `/health`에서 `bridge_build=20270101.9`와 기본값 `dialogue_guard=true`를 확인하세요. 필요한 경우 서버를 중지하고 `-Rollback`으로 복구하세요. 다른 파일을 덮어쓰거나 가중치를 다시 받지 마세요. 의심스러운 경우 `python smoke_muse.py --verify-weights <실제 모델 폴더>`로 F70 병합본과 드래프터 해시를 점검하세요. 자세한 절차는 [WEB_SEARCH.md](WEB_SEARCH.md)에 있습니다.
-3. 사용자가 버전을 지정했다면 그 릴리스를 사용하세요. 지정하지 않았다면 최신 안정 릴리스를 확인하세요. **v0.3.5**는 저장소 루트에서 `.\Get-MuseRuntime.ps1 -GpuIndex 0 -PlanOnly`로 파일을 미리 확인할 수 있습니다. 실제 GPU 번호로 바꾸세요. `-PlanOnly`를 빼면 SHA-256 확인 후 새 폴더에 풉니다. 이 단계는 서버를 중단하거나 새로 시작하지 않습니다.
-4. 새 폴더 설치를 끝내려면 [README](README.md)의 해당 GPU 런처로 새 폴더에서 실행하세요. 기존 설치는 이전 `-ModelDir` 절대 경로, 드래프터, 포트, KV, 인증과 실행 옵션을 보존하세요. 새 설치만 필요한 가중치를 받습니다. 실행 중인 작업이 있거나 체크섬이 틀리면 전환을 중단하세요. 현재 대화가 이 서버를 사용 중이라면 서버를 내리기 전에 독립적인 재시작·검증 수단을 확보하세요.
-5. `/health` 결과, 한글 응답, 허용된 도구의 요청·결과 한 쌍을 검증하세요. 파일을 내려받은 시점과 실행 중인 버전이 바뀐 시점을 구분해서 보고하세요. 이전 버전으로 돌아갈 수 있도록 원래 설치를 보존하세요.
+- 사용자가 지정한 PC와 버전을 우선합니다. 지정한 버전이 없으면 [최신 안정판](https://github.com/sakpung-dev/sakpung-muse/releases/latest)을 사용합니다. 대화 앱과 GPU 서버가 다른 경우에는 실제 서버에서 작업합니다.
+- `Get-MuseUpdatePlan.ps1 -AsJson`은 실행 폴더, 공식 파일, 브리지와 워커 빌드를 점검합니다. `Update-Muse.ps1`은 중지된 설치를 패치합니다. 같은 태그로 새 빌드가 나올 수 있습니다. 폴더 이름과 태그만 보고 건너뛰지 마세요.
+- 기존 모델과 드래프터, Python 환경, 포트, GPU, KV, 인증, 시작 방식과 사용자가 설정한 옵션을 유지합니다. 새 설치용 `Get-MuseRuntime.ps1`, 가중치 다운로드, 저장소 복제만으로 업데이트를 끝내지 마세요.
+- 사용 중이거나 상태가 불명확하면 중단하지 마세요. 대상을 고를 수 없을 때만 필요한 정보를 요청하세요. 같은 서버로 대화하고 있다면 독립적인 재시작·검증 수단을 먼저 확보합니다.
+- 적용 후 바뀐 파일 수, 실제 실행 빌드, 한글·도구 시험, 복구 위치를 알려 주세요. 원래 꺼져 있던 서버는 그 상태를 유지하고 파일 점검과 실기 검증을 구분하세요.
 
-## Windows operator checklist
+**For an existing install**, follow [UPDATE.md](UPDATE.md) on the actual Windows server. Read the current manifest from `main` even if the local checkout is old. Use the verified planner, then follow its action table. A download or a Git update alone does not patch a runtime. Preserve the original setup and any intentional opt-outs. Do not start an extra copy or silently enable a network listener, external search or a new account.
 
-- Confirm the intended host first. Use its configured address. The local default is `http://127.0.0.1:8765`. The server file is `sakpung_muse_http_server.py`. A source checkout, the client workspace and the installed runtime may all be different.
-- Check [latest stable](https://github.com/sakpung-dev/sakpung-muse/releases/latest) unless the user pinned a version. Choose the release's **Windows** archive. RTX 50 uses `sm120a`, RTX 40 uses `sm89`, RTX 30 uses `sm86`. Confirm VRAM and launcher in the README. Verify the ZIP against that release's `SHA256SUMS.txt`. The helper in this revision pins v0.3.5.
-- Check the bridge build, even on an existing v0.3.5 server. Download and verify the latest Update-Muse.ps1 for a supported existing runtime. Confirm the intended Windows folder and idle service, preview with -PlanOnly, stop it, apply, restart and verify the active build. Use -Rollback when needed. For a fresh installation or a modified bridge, install side by side. Preserve the previous launcher configuration, weights, permissions and model path. Never run two copies on the same GPU. Do not silently enable a network listener or external search service. Keep a rollback path and switch only when the service is idle.
-- A successful v0.3.5 activation returns `status=ok`, `model=sakpung-muse-glimmer-1.5-30b`, `bridge_version=0.3.5`, `bridge_build=20270101.9`, `worker.native_build=20270101.5`, `worker.health_fresh=true` and, by default, `dialogue_guard=true`, `tool_loop_guard=true` and `clarify_first=true`. Verify a Korean UTF-8 request and a real, permitted tool round trip. If a check fails, report the exact step and recover the previous installation when appropriate.
-- When a lookup repeats with identical output, use the existing evidence. Check the host or switch to a different information source. Respect cancellation and approval decisions. For search capabilities and limits see [WEB_SEARCH.md](WEB_SEARCH.md).
+## 새 설치를 요청받은 경우 / First install
 
-Check that the two builds match after restart. Missing counters, a pending health probe or a degraded status cannot establish that the server is idle. Keep existing startup options, model files and any custom launchers.
+Follow [README.md](README.md). Use the matching Windows runtime from [Releases](https://github.com/sakpung-dev/sakpung-muse/releases/latest). A checkout contains the helper scripts. The runtime ZIP contains the actual Windows executables. For the current release, preview the GPU choice using `.\Get-MuseRuntime.ps1 -GpuIndex 0 -PlanOnly` in the repository. Substitute the actual GPU index. Without `-PlanOnly` it verifies and extracts to a new directory. RTX 50 uses `sm120a`, RTX 40 uses `sm89`, RTX 30 uses `sm86`. Follow the VRAM-specific launcher instructions and reuse compatible weights if available. Fetch only missing model files from [Hugging Face](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8). Respect the user's requested version.
 
 For a one-shot local text check in Windows PowerShell, run `.\Ask-Muse.ps1 "한글로 인사해 줘" -AsObject` from the runtime folder. Confirm that `Content` is nonempty and `StoppedNormally` is true. Keep the client’s chosen reasoning and token limits. The helper only sends one text request. Test client tools separately.
 
@@ -27,4 +22,30 @@ For a one-shot local text check in Windows PowerShell, run `.\Ask-Muse.ps1 "한�
 
 - On an idle default loopback server, run `python smoke_muse.py --port 8765` in the active runtime folder. Expect `SMOKE 10 / 10`. Set the actual port. The script uses simulated tools and does not execute generated commands.
 - Confirm that an underspecified weather request asks for a city before searching. A supplied city should lead to an authorized weather, search or browser lookup if available. Respect opt-outs and permission denials. Do not guess a city from a machine, account or IP address.
-- If a host only offers a terminal, explain that live search needs a client tool. Never enable an external search provider, change execution policy or send location data as a side effect of installation.
+- If a host only offers a terminal, explain that live search needs a client tool. Never enable an external search provider, change persistent execution policies or send location data as a side effect of installation.
+
+## Publishing a new stable release or replacing a build
+
+Keep the repository URL usable for updates, including when a tag stays the same. Do this only as part of an authorized release.
+
+1. Preserve the update entry at the top of the README, this file and [UPDATE.md](UPDATE.md). Ship the tested `Update-Muse.ps1` and `SHA256SUMS.txt` as release assets and put identical bytes at the repository root. Keep older official file hashes in the updater. Treat changes to model requirements, platforms or the update protocol as a change to this guide and the manifest schema. Do not advertise weight reuse until it is verified.
+2. In a clean staging directory with the three PowerShell planner inputs (`Get-MuseUpdatePlan.ps1`, `Update-Muse.ps1` and `SHA256SUMS.txt`), regenerate `muse-update.json`. Supply the native build observed in a validated server's `/health` and the oldest supported version actually tested. The tag, bridge build, download links and hashes are derived from the release files. Preserve original line endings.
+3. Check a prior install, a current install, an earlier build of the same version when applicable, and a modified install. Exercise update, a second run, rollback and a fresh ZIP comparison for each supported GPU family in disposable folders.
+4. Publish the metadata, planner and docs on `main`. Verify `-ReleaseOnly` against the live release and run the link-only procedure from a clean directory on a real supported machine. Confirm the active builds and test a Korean reply and a simulated tool round trip. A mismatch means the update path is not ready.
+
+Run these commands in the staging directory. Set `$native` and `$oldest` to the verified values for this release first.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$rows = powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Get-MuseUpdatePlan.ps1 -PrintManifest -NativeBuild $native -OldestVersion $oldest
+if ($LASTEXITCODE -ne 0) { throw 'Manifest generation failed' }
+[IO.File]::WriteAllText((Join-Path $PWD 'muse-update.json'), ($rows -join [Environment]::NewLine) + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Get-MuseUpdatePlan.ps1 -CheckFiles -AsJson
+if ($LASTEXITCODE -ne 0) { throw 'Local release files disagree' }
+```
+
+After publication, look for `release_verified` from the public copy.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Get-MuseUpdatePlan.ps1 -ReleaseOnly -AsJson
+```

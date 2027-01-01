@@ -14,10 +14,26 @@
 
 </div>
 
-> **v0.3.5 · 기존 설치 패치** · [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1?build=20270101.9) · [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/sakpung-muse-v0.3.5-update.zip?build=20270101.9) · [패치와 복구 안내](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
->
-> v0.3.1부터 v0.3.4까지의 사용자와 v0.3.5 초기 빌드(`20270101.8`) 사용자는 가중치를 그대로 쓸 수 있습니다. 진행 중인 요청이 끝나면 서버를 종료하고 최신 `Update-Muse.ps1`로 변경된 파일을 패치한 뒤 같은 명령으로 다시 시작하세요. `/health`에서 `bridge_build=20270101.9`, `worker.native_build=20270101.5`, `worker.health_fresh=true`를 확인하세요. 기본 설정이라면 `dialogue_guard`, `tool_loop_guard`, `clarify_first`가 모두 `true`인지 확인하세요.
->
+## 기존 사용자 · AI에게 업데이트 맡기기
+
+삭풍을 실행하는 PC에 접근할 수 있는 AI에게 아래 한 줄을 보내세요.
+
+```text
+https://github.com/sakpung-dev/sakpung-muse 기존 삭풍 뮤즈 업데이트해 줘.
+```
+
+**AI가 이 링크로 업데이트 요청을 받으면 [UPDATE.md](https://github.com/sakpung-dev/sakpung-muse/blob/main/UPDATE.md)부터 읽으세요.** [최신 빌드 정보](https://raw.githubusercontent.com/sakpung-dev/sakpung-muse/main/muse-update.json)와 [설치 점검 도구](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseUpdatePlan.ps1)로 기존 설치를 찾고, 바뀐 파일만 패치하세요. 모델 파일과 실행 옵션은 유지합니다. 여러 설치본이 있다면 실제로 쓰는 대상을 확인하세요.
+
+같은 버전도 빌드가 다를 수 있습니다. 예를 들어 초기 v0.3.5(`20270101.8`)에는 패치가 필요하고, `20270101.9`가 적용된 서버에는 동일한 빌드를 다시 설치하지 않습니다.
+
+**Updating with an AI agent?** Give it this repository URL and ask it to update your existing installation. Agents should start with the [update procedure](https://raw.githubusercontent.com/sakpung-dev/sakpung-muse/main/UPDATE.md) and [release metadata](https://raw.githubusercontent.com/sakpung-dev/sakpung-muse/main/muse-update.json). Check the installed files and the running build. Keep the existing weights and launch settings.
+
+[처음 설치 / First install](#system-requirements--one-shot-install-windows-x64) · [최신 릴리스](https://github.com/sakpung-dev/sakpung-muse/releases/latest)
+
+**v0.3.5 수동 업데이트** · [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1?build=20270101.9) · [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/sakpung-muse-v0.3.5-update.zip?build=20270101.9) · [패치와 복구 안내](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
+
+### v0.3.5 주요 변경
+
 > **대화 반복 수정 · `20270101.9`** · 이어지는 대화에서 같은 본문이나 선택지를 되풀이하는 현상을 줄였습니다. 스트리밍으로 나뉜 종료 표식도 본문에서 제외합니다. 이전 v0.3.5를 설치했다면 최신 업데이트 스크립트를 **새로** 받으세요. 버전 번호가 같아도 `/health`의 `bridge_build`로 구별할 수 있습니다.
 >
 > **v0.3.5 변경점** · 종료 표식이 있는 답변에서 줄바꿈 때문에 본문이 사라지던 경우를 고쳤습니다. 세 API가 지정한 시드를 전달하고, 추론 설정을 생략했을 때 같은 기준을 씁니다. 메일 초안에서 제안과 확정 공지를 구분하도록 개선했습니다. 설치 폴더에서 `.\Ask-Muse.ps1 "한글로 인사해 줘"`로 바로 확인할 수 있습니다.
@@ -27,8 +43,6 @@
 > **엔진** · v0.3.4의 CUDA 실행 파일을 그대로 사용합니다. RTX 50 시리즈에서 조건이 맞으면 여러 검증 행이 RAM의 전역 KV를 함께 읽습니다. F70 병합 가중치, 드래프터, 양자화와 저장된 BF16 KV는 그대로입니다. [동작 조건과 시험 범위](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md#runtime-034)
 >
 > **First install** · [Choose your GPU ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.5) or use the [Windows helper](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseRuntime.ps1). [Coding agent instructions](https://github.com/sakpung-dev/sakpung-muse/blob/main/AGENTS.md)
->
-> **Updating an existing installation** · Stop the idle server. Run the verified updater in its runtime folder and restart with the original options. This update recovers a missing answer after a specific format error and includes a UTF-8 text helper. Muse can ask for essential missing information before a tool call. A brief local check can use the same model. The client provides and authorizes any lookup. The RTX 50 runtime can share host KV reads across verification rows. Existing weights work unchanged. [Scope and limitations](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
 >
 > **[v0.3.5 · Web search and agent setup](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)** · [Windows downloads](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.5)
 >
@@ -181,6 +195,8 @@ Pass `-NoVision` to any launcher to skip Vision loading even if the file is pres
 
 ### Patch a working installation in place
 
+**Coding agents** should use [UPDATE.md](UPDATE.md) for an existing installation. The following manual steps are for users who already know the exact runtime directory.
+
 For the official Windows v0.3.1 through v0.3.4 bundles and the first v0.3.5 build (`20270101.8`), download the [updater script](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1?build=20270101.9) into the folder containing `sakpung_muse_http_server.py`. Verify it against [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/SHA256SUMS.txt?build=20270101.9) and review it. Keep your original launch command, stop the idle server and run this in that folder.
 
 ```powershell
@@ -190,6 +206,8 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
 The updater recognizes the installed GPU build, downloads the matching Windows runtime when needed, verifies the replacement files and backs up changed files. Restart with the original options. Check `/health` for `bridge_build=20270101.9` and `worker.native_build=20270101.5` and run `python smoke_muse.py --port 8765` on the default local server. To verify the published F70 and drafter files independently, use `python smoke_muse.py --verify-weights .\models` with your actual model directory. See the [offline patch, rollback and verification instructions](WEB_SEARCH.md).
 
 ### Prepare a verified runtime from the repository
+
+Use this for a new installation or an agreed side-by-side fallback. For a routine update, see [UPDATE.md](UPDATE.md).
 
 Run the reviewed helper from this repository on the intended Windows PC. It pins **v0.3.5**, checks the ZIP against its built-in SHA-256 digest and extracts into a new folder. It will not stop a service, launch a model, download weights or overwrite an existing installation. You can also use the manual release links below.
 
@@ -203,7 +221,7 @@ $runtime.Launcher
 
 Use the correct GPU index on machines with multiple GPUs. Pass the same index as `-Device` to the matching launcher. To prepare a download on another PC, use `-Architecture sm120a`, `sm89` or `sm86` instead of `-GpuIndex`. For an existing ZIP, add `-Archive .\your-download.zip`. If the helper cannot run, use the manual steps below and verify `SHA256SUMS.txt`.
 
-**Upgrading from v0.3.1 through v0.3.4 or the first v0.3.5 build** · Reuse your existing environment and the absolute path to your model directory. Preserve the previous launch options and stop the old server only when idle. Skip the weight download. Start one matching launcher in the new directory. See the [upgrade and rollback guide](WEB_SEARCH.md) for checks and recovery.
+**Side-by-side fallback for a modified runtime** · Reuse your existing environment and the absolute path to your model directory. Preserve the previous launch options and stop the old server only when idle. Skip the weight download. Start one matching launcher in the new directory. See the [upgrade and rollback guide](WEB_SEARCH.md) for checks and recovery.
 
 After startup, run `python smoke_muse.py --port 8765` from the extracted folder against the default idle local server. It checks ten items, including Korean and a simulated tool round trip over each API. No model-generated commands are executed.
 
