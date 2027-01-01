@@ -21,7 +21,7 @@ For a one-shot local text check in Windows PowerShell, run `.\Ask-Muse.ps1 "í•œê
 ## Checking clarification and tools
 
 - On an idle default loopback server, run `python smoke_muse.py --port 8765` in the active runtime folder. Expect `SMOKE 10 / 10`. Set the actual port. The script uses simulated tools and does not execute generated commands.
-- Confirm that an underspecified weather request asks for a city before searching. A supplied city should lead to an authorized weather, search or browser lookup if available. Respect opt-outs and permission denials. Do not guess a city from a machine, account or IP address.
+- The server-side intake questions are off by default. Start with `SAKPUNG_CLARIFY_FIRST=1` to have an underspecified weather request ask for a city before searching. A supplied city should lead to an authorized weather, search or browser lookup if available. Respect opt-outs and permission denials. Do not guess a city from a machine, account or IP address.
 - If a host only offers a terminal, explain that live search needs a client tool. Never enable an external search provider, change persistent execution policies or send location data as a side effect of installation.
 
 ## Publishing a new stable release or replacing a build

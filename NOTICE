@@ -49,3 +49,11 @@ Upstream Attribution and Modifications for Model Artifacts
      model.vision_tower, model.vision_adapter, and model.vision_projection for
      read-only host-mmap streaming with FP32 50-layer residual accumulation
      (0.000 MiB resident GPU VRAM; auto-loaded when present in --model-dir).
+
+5. Optional clean-v1 target (clean-v1/muse-glimmer-1.5-30b-hybnv4.sakp)
+   - Source: OpenUncensored/Muse-Glimmer-1.5-30B-Uncensored (Apache License 2.0),
+     a directional-ablation edit of 104 o_proj and down_proj tensors of
+     meta-models/Muse-Glimmer-1.5-30B (Apache License 2.0).
+   - Modifications by SAKPUNG: HybNV4 mixed quantization into one .sakp file,
+     using the same layer layout as item 2. No SAKPUNG behavioral tuning is
+     merged. Drafters, tokenizer and vision weights are the same files as above.
