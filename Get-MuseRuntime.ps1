@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-Prepare a verified SAKPUNG Muse v0.3.5 Windows runtime in a new folder.
+Prepare a verified SAKPUNG Muse v0.3.6 Windows runtime in a new folder.
 .DESCRIPTION
 On a multi-GPU server select -GpuIndex N. To prepare a download for a
 different PC, specify -Architecture sm120a, sm89, or sm86 instead.
@@ -26,11 +26,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$version = '0.3.5'
+$version = '0.3.6'
 $digests = @{
-    'sm120a' = '4346422d5972886d430c9fe3ef191b530c89835d97a5c0ccd4a7e6d1db3b9194'
-    'sm89'   = '62ef8e53020ee9b9dcc912274e3b5e9547e0eb8a7bb86400ea95208ca7b20df4'
-    'sm86'   = '17e00d88ee172d3dc1023e295c029e93069441ef4a5c452d3de7c194ceee7005'
+    'sm120a' = '6f27c76cfa1e047439cee1110d7948885dabf75dd38b47d25b3d35c5dba647fb'
+    'sm89'   = '088c1499ac43c3c7a4bf999f728726c2d99601fd0e6693ac9e4d80a8d5948273'
+    'sm86'   = 'daecf32b0158e887be55c86fe41bef17eaf759e1142aad2386b21c571d57bdbf'
 }
 $gpu = $null
 $launcher = $null
@@ -56,7 +56,7 @@ if ($PSCmdlet.ParameterSetName -eq 'GPU') {
 $Architecture = $Architecture.ToLowerInvariant()
 $stem = "sakpung-muse-v$version-win64-$Architecture"
 $fileName = "$stem.zip"
-$uri = "https://github.com/sakpung-dev/sakpung-muse/releases/download/v$version/$($fileName)?build=20270101.9"
+$uri = "https://github.com/sakpung-dev/sakpung-muse/releases/download/v$version/$($fileName)?build=20270101.14"
 $base = [IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination))
 $target = Join-Path $base $stem
 $expected = $digests[$Architecture]
