@@ -28,9 +28,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $version = '0.3.5'
 $digests = @{
-    'sm120a' = 'dd79c78e2555d063d8e33b60c695428ac940d0d424d828c382b29ad16604cf12'
-    'sm89'   = 'eecfbd08116998d92cc63e3de8444f04c318fd1a690223d21970e244ff1f509c'
-    'sm86'   = '49d60ee9ad2af0f1e6507e001c317d12c85ad7e0370b3d243505eaa7d8114b94'
+    'sm120a' = '4346422d5972886d430c9fe3ef191b530c89835d97a5c0ccd4a7e6d1db3b9194'
+    'sm89'   = '62ef8e53020ee9b9dcc912274e3b5e9547e0eb8a7bb86400ea95208ca7b20df4'
+    'sm86'   = '17e00d88ee172d3dc1023e295c029e93069441ef4a5c452d3de7c194ceee7005'
 }
 $gpu = $null
 $launcher = $null
@@ -56,7 +56,7 @@ if ($PSCmdlet.ParameterSetName -eq 'GPU') {
 $Architecture = $Architecture.ToLowerInvariant()
 $stem = "sakpung-muse-v$version-win64-$Architecture"
 $fileName = "$stem.zip"
-$uri = "https://github.com/sakpung-dev/sakpung-muse/releases/download/v$version/$fileName"
+$uri = "https://github.com/sakpung-dev/sakpung-muse/releases/download/v$version/$($fileName)?build=20270101.9"
 $base = [IO.Path]::GetFullPath($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination))
 $target = Join-Path $base $stem
 $expected = $digests[$Architecture]

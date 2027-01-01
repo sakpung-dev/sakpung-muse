@@ -14,9 +14,11 @@
 
 </div>
 
-> **v0.3.5 · 기존 설치 패치** · [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1) · [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/sakpung-muse-v0.3.5-update.zip) · [패치와 복구 안내](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
+> **v0.3.5 · 기존 설치 패치** · [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1?build=20270101.9) · [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/sakpung-muse-v0.3.5-update.zip?build=20270101.9) · [패치와 복구 안내](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
 >
-> v0.3.1·v0.3.2·v0.3.3·v0.3.4 사용자는 가중치를 그대로 쓸 수 있습니다. 진행 중인 요청이 끝나면 서버를 종료하고 최신 `Update-Muse.ps1`로 변경된 파일을 패치한 뒤 같은 명령으로 다시 시작하세요. `/health`에서 `bridge_build=20270101.8`, `worker.native_build=20270101.5`, `worker.health_fresh=true`를 확인하세요. 기본 설정이라면 `tool_loop_guard`와 `clarify_first`가 모두 `true`인지 확인하세요.
+> v0.3.1부터 v0.3.4까지의 사용자와 v0.3.5 초기 빌드(`20270101.8`) 사용자는 가중치를 그대로 쓸 수 있습니다. 진행 중인 요청이 끝나면 서버를 종료하고 최신 `Update-Muse.ps1`로 변경된 파일을 패치한 뒤 같은 명령으로 다시 시작하세요. `/health`에서 `bridge_build=20270101.9`, `worker.native_build=20270101.5`, `worker.health_fresh=true`를 확인하세요. 기본 설정이라면 `dialogue_guard`, `tool_loop_guard`, `clarify_first`가 모두 `true`인지 확인하세요.
+>
+> **대화 반복 수정 · `20270101.9`** · 이어지는 대화에서 같은 본문이나 선택지를 되풀이하는 현상을 줄였습니다. 스트리밍으로 나뉜 종료 표식도 본문에서 제외합니다. 이전 v0.3.5를 설치했다면 최신 업데이트 스크립트를 **새로** 받으세요. 버전 번호가 같아도 `/health`의 `bridge_build`로 구별할 수 있습니다.
 >
 > **v0.3.5 변경점** · 종료 표식이 있는 답변에서 줄바꿈 때문에 본문이 사라지던 경우를 고쳤습니다. 세 API가 지정한 시드를 전달하고, 추론 설정을 생략했을 때 같은 기준을 씁니다. 메일 초안에서 제안과 확정 공지를 구분하도록 개선했습니다. 설치 폴더에서 `.\Ask-Muse.ps1 "한글로 인사해 줘"`로 바로 확인할 수 있습니다.
 >
@@ -179,13 +181,13 @@ Pass `-NoVision` to any launcher to skip Vision loading even if the file is pres
 
 ### Patch a working installation in place
 
-For the official Windows v0.3.1, v0.3.2, v0.3.3 and v0.3.4 bundles, download the [updater script](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1) into the folder containing `sakpung_muse_http_server.py`. Verify it against [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/SHA256SUMS.txt) and review it. Keep your original launch command, stop the idle server and run this in that folder.
+For the official Windows v0.3.1 through v0.3.4 bundles and the first v0.3.5 build (`20270101.8`), download the [updater script](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1?build=20270101.9) into the folder containing `sakpung_muse_http_server.py`. Verify it against [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/SHA256SUMS.txt?build=20270101.9) and review it. Keep your original launch command, stop the idle server and run this in that folder.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
 ```
 
-The updater recognizes the installed GPU build, downloads the matching Windows runtime when needed, verifies the replacement files and backs up changed files. Restart with the original options. Check `/health` for `bridge_build=20270101.8` and `worker.native_build=20270101.5` and run `python smoke_muse.py --port 8765` on the default local server. To verify the published F70 and drafter files independently, use `python smoke_muse.py --verify-weights .\models` with your actual model directory. See the [offline patch, rollback and verification instructions](WEB_SEARCH.md).
+The updater recognizes the installed GPU build, downloads the matching Windows runtime when needed, verifies the replacement files and backs up changed files. Restart with the original options. Check `/health` for `bridge_build=20270101.9` and `worker.native_build=20270101.5` and run `python smoke_muse.py --port 8765` on the default local server. To verify the published F70 and drafter files independently, use `python smoke_muse.py --verify-weights .\models` with your actual model directory. See the [offline patch, rollback and verification instructions](WEB_SEARCH.md).
 
 ### Prepare a verified runtime from the repository
 
@@ -201,7 +203,7 @@ $runtime.Launcher
 
 Use the correct GPU index on machines with multiple GPUs. Pass the same index as `-Device` to the matching launcher. To prepare a download on another PC, use `-Architecture sm120a`, `sm89` or `sm86` instead of `-GpuIndex`. For an existing ZIP, add `-Archive .\your-download.zip`. If the helper cannot run, use the manual steps below and verify `SHA256SUMS.txt`.
 
-**Upgrading from v0.3.1, v0.3.2, v0.3.3 or v0.3.4** · Reuse your existing environment and the absolute path to your model directory. Preserve the previous launch options and stop the old server only when idle. Skip the weight download. Start one matching launcher in the new directory. See the [upgrade and rollback guide](WEB_SEARCH.md) for checks and recovery.
+**Upgrading from v0.3.1 through v0.3.4 or the first v0.3.5 build** · Reuse your existing environment and the absolute path to your model directory. Preserve the previous launch options and stop the old server only when idle. Skip the weight download. Start one matching launcher in the new directory. See the [upgrade and rollback guide](WEB_SEARCH.md) for checks and recovery.
 
 After startup, run `python smoke_muse.py --port 8765` from the extracted folder against the default idle local server. It checks ten items, including Korean and a simulated tool round trip over each API. No model-generated commands are executed.
 
