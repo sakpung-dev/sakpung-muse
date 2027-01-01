@@ -1,32 +1,34 @@
 <div align="center">
 
-# SAKPUNG (삭풍朔風) — Muse-Glimmer 1.5 30B Mixed-NVFP4A16-FP8 (`v0.3.4`)
+# SAKPUNG (삭풍朔風) — Muse-Glimmer 1.5 30B Mixed-NVFP4A16-FP8 (`v0.3.5`)
 
 ### **`5.20 bpw` Overall / `4.66 bpw` Blocks · `Mixed NVFP4A16-FP8` (혼합 양자화)**
 **Up-Precision Mixed (Above Pure NVFP4 `4.50 bpw` · Never `2–3 bpw`) · HybNV4 reference · lossless `W4A16` mode and `BF16` KV cache · `12 GB → 32 GB` Single-GPU**
 
 [![Mixed Precision: 5.20 bpw / 4.66 Blocks](https://img.shields.io/badge/Mixed%20Precision-5.20%20bpw%20Overall%20%7C%204.66%20bpw%20Blocks-10b981?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
 [![Quant: Mixed FP8+NVFP4+BF16](https://img.shields.io/badge/Quant-Mixed%20FP8%20%2B%20NVFP4%20%2B%20BF16%20(Up--Precision)-14b8a6?style=flat-square)](#why-mixed-nvfp4a16-fp8-hybnv4--precision--logit-parity)
-[![Release: v0.3.4](https://img.shields.io/badge/Release-v0.3.4-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.4)
+[![Release: v0.3.5](https://img.shields.io/badge/Release-v0.3.5-34d399?style=flat-square)](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.5)
 [![Hugging Face](https://img.shields.io/badge/Weights-5.20%20bpw%20Mixed--NVFP4A16--FP8-fbbf24?style=flat-square)](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-38bdf8?style=flat-square)](LICENSE)
 [![Website](https://img.shields.io/badge/Web-sakpung.com-a78bfa?style=flat-square)](https://sakpung.com)
 
 </div>
 
-> **v0.3.4 · 기존 설치 패치** · [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/Update-Muse.ps1) · [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/sakpung-muse-v0.3.4-update.zip) · [패치와 복구 안내](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
+> **v0.3.5 · 기존 설치 패치** · [Update-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1) · [오프라인 패치 ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/sakpung-muse-v0.3.5-update.zip) · [패치와 복구 안내](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
 >
-> v0.3.1·v0.3.2·v0.3.3 사용자는 가중치를 그대로 쓸 수 있습니다. 진행 중인 요청이 끝나면 서버를 종료하고 최신 `Update-Muse.ps1`로 실행 파일과 브리지를 함께 패치한 뒤 같은 명령으로 다시 시작하세요. `/health`에서 `bridge_build=20270101.5`, `worker.native_build=20270101.5`, `worker.health_fresh=true`를 확인하세요. 기본 설정이라면 `tool_loop_guard`와 `clarify_first`가 모두 `true`인지 확인하세요.
+> v0.3.1·v0.3.2·v0.3.3·v0.3.4 사용자는 가중치를 그대로 쓸 수 있습니다. 진행 중인 요청이 끝나면 서버를 종료하고 최신 `Update-Muse.ps1`로 변경된 파일을 패치한 뒤 같은 명령으로 다시 시작하세요. `/health`에서 `bridge_build=20270101.8`, `worker.native_build=20270101.5`, `worker.health_fresh=true`를 확인하세요. 기본 설정이라면 `tool_loop_guard`와 `clarify_first`가 모두 `true`인지 확인하세요.
 >
-> **v0.3.4 변경점** · 지역을 말하지 않고 날씨를 물으면 먼저 도시나 동네를 확인합니다. 출발지가 빠진 기차 조회처럼 도구에 필요한 정보가 부족한 요청에도 확인 질문을 합니다. 도구가 필요 없는 글쓰기나 예제에선 바로 답할 수 있습니다.
+> **v0.3.5 변경점** · 종료 표식이 있는 답변에서 줄바꿈 때문에 본문이 사라지던 경우를 고쳤습니다. 세 API가 지정한 시드를 전달하고, 추론 설정을 생략했을 때 같은 기준을 씁니다. 메일 초안에서 제안과 확정 공지를 구분하도록 개선했습니다. 설치 폴더에서 `.\Ask-Muse.ps1 "한글로 인사해 줘"`로 바로 확인할 수 있습니다.
 >
-> **엔진** · RTX 50 시리즈에서 조건이 맞으면 여러 검증 행이 RAM의 전역 KV를 함께 읽습니다. F70 병합 가중치, 드래프터, 양자화와 저장된 BF16 KV는 그대로입니다. [동작 조건과 시험 범위](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md#runtime-034)
+> **도구 사용** · 지역을 말하지 않고 날씨를 물으면 먼저 도시나 동네를 확인합니다. 출발지가 빠진 기차 조회처럼 도구에 필요한 정보가 부족한 요청에도 확인 질문을 합니다. 도구가 필요 없는 글쓰기나 예제에선 바로 답할 수 있습니다.
 >
-> **First install** · [Choose your GPU ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.4) or use the [Windows helper](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseRuntime.ps1). [Coding agent instructions](https://github.com/sakpung-dev/sakpung-muse/blob/main/AGENTS.md)
+> **엔진** · v0.3.4의 CUDA 실행 파일을 그대로 사용합니다. RTX 50 시리즈에서 조건이 맞으면 여러 검증 행이 RAM의 전역 KV를 함께 읽습니다. F70 병합 가중치, 드래프터, 양자화와 저장된 BF16 KV는 그대로입니다. [동작 조건과 시험 범위](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md#runtime-034)
 >
-> **Updating an existing installation** · Stop the idle server. Run the verified updater in its runtime folder and restart with the original options. Muse can now ask for essential missing information before a tool call. A brief local check can use the same model. The client provides and authorizes any lookup. The RTX 50 runtime can share host KV reads across verification rows. Existing weights work unchanged. [Scope and limitations](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
+> **First install** · [Choose your GPU ZIP](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.5) or use the [Windows helper](https://github.com/sakpung-dev/sakpung-muse/blob/main/Get-MuseRuntime.ps1). [Coding agent instructions](https://github.com/sakpung-dev/sakpung-muse/blob/main/AGENTS.md)
 >
-> **[v0.3.4 · Web search and agent setup](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)** · [Windows downloads](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.4)
+> **Updating an existing installation** · Stop the idle server. Run the verified updater in its runtime folder and restart with the original options. This update recovers a missing answer after a specific format error and includes a UTF-8 text helper. Muse can ask for essential missing information before a tool call. A brief local check can use the same model. The client provides and authorizes any lookup. The RTX 50 runtime can share host KV reads across verification rows. Existing weights work unchanged. [Scope and limitations](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)
+>
+> **[v0.3.5 · Web search and agent setup](https://github.com/sakpung-dev/sakpung-muse/blob/main/WEB_SEARCH.md)** · [Windows downloads](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.5)
 >
 > **웹 검색** · 클라이언트가 제공하는 검색 도구와 Cindy 브라우저를 활용하도록 안내하고, 같은 검색의 반복을 제한합니다. 검색 도구가 없는 채팅은 서버 시작 시 `-ExaWeb`을 선택한 뒤 `@web 공개 검색어`를 보내세요. 이 옵션은 기본 꺼짐이며 검색어가 외부 서비스인 Exa에 전달됩니다. 기존 모델을 다시 받지 않아도 됩니다.
 >
@@ -42,7 +44,7 @@
 
 ![SAKPUNG Muse-Glimmer Mixed-NVFP4A16-FP8 Summary](media/SAKPUNG-Muse-RTX.png)
 
-> **Release model (Core Open-Source + Staged Prebuilt Binaries):** The clean-room **`v0.1.0` core engine source** (`sakpung-muse-v0.1.0-source.zip`, Apache-2.0) is openly available alongside **`v0.3.4` Windows x64 prebuilt archives** (`sm120a` / `sm89` / `sm86`, `0` compile errors / `0 bytes` register spill) bundling the zero-spike `-1.87 GiB` compact engine, `c=1` Max-Speed DMA engine, `v12` drafter lattice/shortlist tables, OpenAI/ATEM HTTP bridge, and one-click PowerShell launchers. Model weights are hosted separately on Hugging Face: **[`sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8`](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)**.
+> **Release model (Core Open-Source + Staged Prebuilt Binaries):** The clean-room **`v0.1.0` core engine source** (`sakpung-muse-v0.1.0-source.zip`, Apache-2.0) is openly available alongside **`v0.3.5` Windows x64 prebuilt archives** (`sm120a` / `sm89` / `sm86`, `0` compile errors / `0 bytes` register spill) bundling the zero-spike `-1.87 GiB` compact engine, `c=1` Max-Speed DMA engine, `v12` drafter lattice/shortlist tables, OpenAI/ATEM HTTP bridge, and one-click PowerShell launchers. Model weights are hosted separately on Hugging Face: **[`sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8`](https://huggingface.co/sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8)**.
 
 ---
 
@@ -69,9 +71,9 @@ Every NVIDIA architecture receives a dedicated zero-spill Windows x64 binary (`s
 
 | Generation & Archive | Target GPUs | Architecture-Specific Runtime Path | Verification Status |
 | :--- | :--- | :--- | :--- |
-| **RTX 50 Series (`sm_120a`)**<br>`sakpung-muse-v0.3.4-win64-sm120a.zip` | **RTX 5090 (`32 GB`)**, **RTX 5080 (`16 GB`)**, 5070 Ti (`16 GB`), 5070 (`12 GB`) | Native Blackwell **FP4 Tensor Core** verify & `FAST_RMS` fused split-reduction (`LIVE956_FAST_RMS=1`), CUDA Graph + Split-K long-ctx verify, `c=1` Max-Speed DMA (`SAKPUNG_C1_MAXSPEED=1`) | **RTX 5090 (전력 제한 400W) & Real RTX 5080 Desktop Live Verified** · `0` errors / `0 bytes` spill |
-| **RTX 40 Series (`sm_89`)**<br>`sakpung-muse-v0.3.4-win64-sm89.zip` | **RTX 4090 (`24 GB` stock)**, 4080 (`16 GB`), 4070 Ti Super (`16 GB`), 4060 Ti (`16 GB`), 4070 Ti / 4070 (`12 GB`) | Native **Ada FP8 E4M3** hardware path + bit-exact register-level NVFP4→BF16 dequant (`0-bit` drift vs `sm_120a`), `-1.87 GiB` drafter compact + `c=1` Max-Speed DMA | **RTX 4090 stock (`v0.1`) Measured (`196.4 c=1 / 625.4 c=16`)** · `v0.3.4` `0` errors / `0 bytes` spill |
-| **RTX 30 Series (`sm_86`)**<br>`sakpung-muse-v0.3.4-win64-sm86.zip` | **RTX 3090 (`24 GB`)**, 3080 Ti (`12 GB`), 3080 (`12 GB`), 3060 (`12 GB`) | **Ampere BF16/FP16 Tensor Core** decode + exhaustive bit-exact software FP8 E4M3 (`e4m3->f16`: `0/256`, `f32->e4m3`: `0/65,536`, `e2m1->f16`: `0/256` errors) + `c=1` Max-Speed DMA | **Math Parity & Native Build Verified (`0` errors / `0 bytes` spill)** · direct card benchmark pending |
+| **RTX 50 Series (`sm_120a`)**<br>`sakpung-muse-v0.3.5-win64-sm120a.zip` | **RTX 5090 (`32 GB`)**, **RTX 5080 (`16 GB`)**, 5070 Ti (`16 GB`), 5070 (`12 GB`) | Native Blackwell **FP4 Tensor Core** verify & `FAST_RMS` fused split-reduction (`LIVE956_FAST_RMS=1`), CUDA Graph + Split-K long-ctx verify, `c=1` Max-Speed DMA (`SAKPUNG_C1_MAXSPEED=1`) | **RTX 5090 (전력 제한 400W) & Real RTX 5080 Desktop Live Verified** · `0` errors / `0 bytes` spill |
+| **RTX 40 Series (`sm_89`)**<br>`sakpung-muse-v0.3.5-win64-sm89.zip` | **RTX 4090 (`24 GB` stock)**, 4080 (`16 GB`), 4070 Ti Super (`16 GB`), 4060 Ti (`16 GB`), 4070 Ti / 4070 (`12 GB`) | Native **Ada FP8 E4M3** hardware path + bit-exact register-level NVFP4→BF16 dequant (`0-bit` drift vs `sm_120a`), `-1.87 GiB` drafter compact + `c=1` Max-Speed DMA | **RTX 4090 stock (`v0.1`) Measured (`196.4 c=1 / 625.4 c=16`)** · `v0.3.5` `0` errors / `0 bytes` spill |
+| **RTX 30 Series (`sm_86`)**<br>`sakpung-muse-v0.3.5-win64-sm86.zip` | **RTX 3090 (`24 GB`)**, 3080 Ti (`12 GB`), 3080 (`12 GB`), 3060 (`12 GB`) | **Ampere BF16/FP16 Tensor Core** decode + exhaustive bit-exact software FP8 E4M3 (`e4m3->f16`: `0/256`, `f32->e4m3`: `0/65,536`, `e2m1->f16`: `0/256` errors) + `c=1` Max-Speed DMA | **Math Parity & Native Build Verified (`0` errors / `0 bytes` spill)** · direct card benchmark pending |
 
 ---
 
@@ -177,17 +179,17 @@ Pass `-NoVision` to any launcher to skip Vision loading even if the file is pres
 
 ### Patch a working installation in place
 
-For the official Windows v0.3.1, v0.3.2 and v0.3.3 bundles, download the [updater script](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/Update-Muse.ps1) into the folder containing `sakpung_muse_http_server.py`. Verify it against [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.4/SHA256SUMS.txt) and review it. Keep your original launch command, stop the idle server and run this in that folder.
+For the official Windows v0.3.1, v0.3.2, v0.3.3 and v0.3.4 bundles, download the [updater script](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/Update-Muse.ps1) into the folder containing `sakpung_muse_http_server.py`. Verify it against [SHA256SUMS.txt](https://github.com/sakpung-dev/sakpung-muse/releases/download/v0.3.5/SHA256SUMS.txt) and review it. Keep your original launch command, stop the idle server and run this in that folder.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\Update-Muse.ps1
 ```
 
-The updater recognizes the installed GPU build, downloads the matching Windows runtime when needed, verifies the replacement files and backs up changed files. Restart with the original options. Check `/health` for matching `bridge_build` and `worker.native_build` values of `20270101.5` and run `python smoke_muse.py --port 8765` on the default local server. To verify the published F70 and drafter files independently, use `python smoke_muse.py --verify-weights .\models` with your actual model directory. See the [offline patch, rollback and verification instructions](WEB_SEARCH.md).
+The updater recognizes the installed GPU build, downloads the matching Windows runtime when needed, verifies the replacement files and backs up changed files. Restart with the original options. Check `/health` for `bridge_build=20270101.8` and `worker.native_build=20270101.5` and run `python smoke_muse.py --port 8765` on the default local server. To verify the published F70 and drafter files independently, use `python smoke_muse.py --verify-weights .\models` with your actual model directory. See the [offline patch, rollback and verification instructions](WEB_SEARCH.md).
 
 ### Prepare a verified runtime from the repository
 
-Run the reviewed helper from this repository on the intended Windows PC. It pins **v0.3.4**, checks the ZIP against its built-in SHA-256 digest and extracts into a new folder. It will not stop a service, launch a model, download weights or overwrite an existing installation. You can also use the manual release links below.
+Run the reviewed helper from this repository on the intended Windows PC. It pins **v0.3.5**, checks the ZIP against its built-in SHA-256 digest and extracts into a new folder. It will not stop a service, launch a model, download weights or overwrite an existing installation. You can also use the manual release links below.
 
 ```powershell
 # Check the GPU and selected ZIP before downloading
@@ -199,16 +201,16 @@ $runtime.Launcher
 
 Use the correct GPU index on machines with multiple GPUs. Pass the same index as `-Device` to the matching launcher. To prepare a download on another PC, use `-Architecture sm120a`, `sm89` or `sm86` instead of `-GpuIndex`. For an existing ZIP, add `-Archive .\your-download.zip`. If the helper cannot run, use the manual steps below and verify `SHA256SUMS.txt`.
 
-**Upgrading from v0.3.1, v0.3.2 or v0.3.3** · Reuse your existing environment and the absolute path to your model directory. Preserve the previous launch options and stop the old server only when idle. Skip the weight download. Start one matching launcher in the new directory. See the [upgrade and rollback guide](WEB_SEARCH.md) for checks and recovery.
+**Upgrading from v0.3.1, v0.3.2, v0.3.3 or v0.3.4** · Reuse your existing environment and the absolute path to your model directory. Preserve the previous launch options and stop the old server only when idle. Skip the weight download. Start one matching launcher in the new directory. See the [upgrade and rollback guide](WEB_SEARCH.md) for checks and recovery.
 
 After startup, run `python smoke_muse.py --port 8765` from the extracted folder against the default idle local server. It checks ten items, including Korean and a simulated tool round trip over each API. No model-generated commands are executed.
 
-### 1. Download the Matching `v0.3.4` Release Archive
+### 1. Download the Matching `v0.3.5` Release Archive
 
-Download from [Releases `v0.3.4`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.4) and extract:
-- **RTX 5090 / 5080 / 5070 Ti / 5070 / 5060 Ti 16 GB (`sm_120a`):** `sakpung-muse-v0.3.4-win64-sm120a.zip`
-- **RTX 4090 / 4080 / 4070 Ti / 4060 Ti / 4070 (`sm_89`):** `sakpung-muse-v0.3.4-win64-sm89.zip`
-- **RTX 3090 / 3080 Ti / 3080 12G / 3060 12G (`sm_86`):** `sakpung-muse-v0.3.4-win64-sm86.zip`
+Download from [Releases `v0.3.5`](https://github.com/sakpung-dev/sakpung-muse/releases/tag/v0.3.5) and extract:
+- **RTX 5090 / 5080 / 5070 Ti / 5070 / 5060 Ti 16 GB (`sm_120a`):** `sakpung-muse-v0.3.5-win64-sm120a.zip`
+- **RTX 4090 / 4080 / 4070 Ti / 4060 Ti / 4070 (`sm_89`):** `sakpung-muse-v0.3.5-win64-sm89.zip`
+- **RTX 3090 / 3080 Ti / 3080 12G / 3060 12G (`sm_86`):** `sakpung-muse-v0.3.5-win64-sm86.zip`
 
 ### 2. Install Python Dependencies & Download Exact Required Weights
 
@@ -250,6 +252,16 @@ hf download sakpung/Muse-Glimmer-1.5-30B-Mixed-NVFP4A16-FP8 vision-vit-bf16.safe
 
 #### 한국어 응답 확인 · Korean chat test (PowerShell)
 
+로컬 서버가 준비되면 런타임 폴더의 새 PowerShell 창에서 한 줄로 확인할 수 있습니다.
+
+```powershell
+.\Ask-Muse.ps1 '다음 문구만 그대로 출력해 주세요. 삭풍 한글 확인'
+```
+
+[Ask-Muse.ps1](https://github.com/sakpung-dev/sakpung-muse/blob/v0.3.5/Ask-Muse.ps1)은 한글을 UTF-8로 보내고 화면에 답변 본문만 표시합니다. 이 명령은 한 번에 질문 하나를 로컬 서버에 보냅니다. 도구 없이 직접 답하며 기본 한도는 2,048토큰입니다. 긴 추론에는 `-Thinking -MaxTokens 4096`을, 응답 상태 확인에는 `-AsObject`를 추가하세요. 일부만 받으면 경고하고 본문이 없으면 오류를 표시합니다. 다른 앱의 응답 설정에는 영향을 주지 않습니다.
+
+Use the bundled `Ask-Muse.ps1` in a second PowerShell window for one local, UTF-8 text request with direct answers. Use `-Port` for a custom local port. `-Thinking` enables reasoning for that request. Check `FinishReason` with `-AsObject` before using a partial answer.
+
 서버가 준비되면 새 PowerShell 창에서 아래 코드를 실행하세요. 첫 줄에 `ok`, 다음 줄에 `삭풍 한글 확인`이 나오면 성공입니다. 서버 포트를 바꿨다면 `$base`도 맞춰 주세요.
 
 Run this in a second PowerShell window after the local server starts. Expect `ok` followed by `삭풍 한글 확인`.
@@ -263,6 +275,7 @@ $json = @{
     messages = @(@{ role = 'user'; content = '다음 문구만 그대로 출력해 주세요. 삭풍 한글 확인' })
     temperature = 0
     max_tokens = 1024
+    enable_thinking = $false
     stream = $false
 } | ConvertTo-Json -Depth 5 -Compress
 
